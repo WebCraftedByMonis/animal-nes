@@ -1,16 +1,12 @@
 // watermark-products.js
 // Embosses the Animal Wellness Shop logo onto every product image.
-// Downloads each image (Cloudinary / external / local), composites the logo
-// in the bottom-right corner at ~40 % opacity, saves the result to
-// uploads/media/, and updates the DB URL.
-//
 // Resumable: skips images whose URL already points to a wm- file.
-// Memory-safe: processes one image at a time, clears buffers between images.
 //
 // Usage:  node watermark-products.js          (dry run — preview only)
 //         node watermark-products.js --apply  (actually write)
+//         node watermark-products.js --apply --local-only  (skip external URLs)
 //
-// Recommended (exposes GC for explicit cleanup between images):
+// Recommended:
 //   node --expose-gc --max-old-space-size=512 watermark-products.js --apply
 
 require('dotenv').config()
@@ -25,15 +21,16 @@ const crypto = require('crypto')
 const prisma = new PrismaClient()
 
 const APPLY = process.argv.includes('--apply')
+const LOCAL_ONLY = process.argv.includes('--local-only')
 const UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'media')
 const LOGO_PATH = path.join(process.cwd(), 'public', 'logo-removebg-preview.png')
 const PROGRESS_FILE = path.join(process.cwd(), 'watermark-progress.json')
-const DOWNLOAD_TIMEOUT_MS = 30000
+const DOWNLOAD_TIMEOUT_MS = 10000
 const LOGO_WIDTH_RATIO = 0.15
 const LOGO_OPACITY = 0.4
 const LOGO_MARGIN = 16
-const DELAY_BETWEEN_IMAGES_MS = 200
-const PROGRESS_SAVE_EVERY = 50
+const GC_EVERY = 50
+const PROGRESS_SAVE_EVERY = 200
 
 const BASE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -74,10 +71,8 @@ function localPathFromUrl(url) {
   return fs.existsSync(full) ? full : null
 }
 
-async function getImageBuffer(url) {
-  const local = localPathFromUrl(url)
-  if (local) return fs.readFileSync(local)
-  return downloadImage(url)
+function isLocalUrl(url) {
+  return url.includes('/api/admin/media/serve/') || url.includes('animalwellness.shop/api/admin/media/')
 }
 
 function isAlreadyWatermarked(url) {
@@ -85,29 +80,42 @@ function isAlreadyWatermarked(url) {
   return decodeURIComponent(filename).startsWith('wm-')
 }
 
-async function watermarkSingle(imageBuffer, logoBuffer) {
-  const meta = await sharp(imageBuffer).metadata()
-  const imgW = meta.width || 800
-  const imgH = meta.height || 800
+// Pre-compute logo at common sizes to avoid re-resizing for every image
+const logoCache = new Map()
+async function getResizedLogo(logoBuffer, targetW) {
+  const key = targetW
+  if (logoCache.has(key)) return logoCache.get(key)
 
-  const logoW = Math.max(Math.round(imgW * LOGO_WIDTH_RATIO), 40)
-
-  const resizedLogo = await sharp(logoBuffer)
-    .resize({ width: logoW, withoutEnlargement: false })
+  const resized = await sharp(logoBuffer)
+    .resize({ width: targetW, withoutEnlargement: false })
     .ensureAlpha()
     .composite([{
       input: Buffer.from(
-        `<svg><rect x="0" y="0" width="${logoW}" height="${logoW}" fill="white" fill-opacity="${LOGO_OPACITY}"/></svg>`
+        `<svg><rect x="0" y="0" width="${targetW}" height="${targetW}" fill="white" fill-opacity="${LOGO_OPACITY}"/></svg>`
       ),
       blend: 'dest-in'
     }])
     .png()
     .toBuffer()
 
-  const logoMeta = await sharp(resizedLogo).metadata()
-  const logoH = logoMeta.height || logoW
+  const meta = await sharp(resized).metadata()
 
-  const result = await sharp(imageBuffer)
+  // Keep cache bounded
+  if (logoCache.size > 100) logoCache.clear()
+  const entry = { buf: resized, h: meta.height || targetW }
+  logoCache.set(key, entry)
+  return entry
+}
+
+async function watermarkSingle(imageBuffer, logoBuffer) {
+  const meta = await sharp(imageBuffer).metadata()
+  const imgW = meta.width || 800
+  const imgH = meta.height || 800
+  const logoW = Math.max(Math.round(imgW * LOGO_WIDTH_RATIO), 40)
+
+  const { buf: resizedLogo, h: logoH } = await getResizedLogo(logoBuffer, logoW)
+
+  return sharp(imageBuffer)
     .composite([{
       input: resizedLogo,
       left: Math.max(imgW - logoW - LOGO_MARGIN, 0),
@@ -115,8 +123,6 @@ async function watermarkSingle(imageBuffer, logoBuffer) {
     }])
     .jpeg({ quality: 90 })
     .toBuffer()
-
-  return result
 }
 
 function makeFilename(origUrl) {
@@ -131,9 +137,7 @@ function makeFilename(origUrl) {
 }
 
 function tryGC() {
-  if (global.gc) {
-    global.gc()
-  }
+  if (global.gc) global.gc()
 }
 
 function saveProgress(data) {
@@ -141,11 +145,12 @@ function saveProgress(data) {
 }
 
 async function main() {
-  console.log(`\n=== Product Image Watermarker ===`)
-  console.log(`Mode: ${APPLY ? '*** LIVE — will write files & update DB ***' : 'DRY RUN (pass --apply to write)'}`)
+  const startTime = Date.now()
+  console.log(`\n=== Product Image Watermarker (v3 — fast) ===`)
+  console.log(`Mode: ${APPLY ? '*** LIVE ***' : 'DRY RUN (pass --apply to write)'}`)
+  console.log(`Local only: ${LOCAL_ONLY ? 'YES — skipping external URLs' : 'no — processing all'}`)
   console.log(`Logo: ${LOGO_PATH}`)
-  console.log(`Output: ${UPLOAD_DIR}`)
-  console.log(`Resume: skips images whose URL already starts with wm-\n`)
+  console.log(`Output: ${UPLOAD_DIR}\n`)
 
   if (!fs.existsSync(LOGO_PATH)) {
     console.error('Logo file not found:', LOGO_PATH)
@@ -158,14 +163,13 @@ async function main() {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true })
   }
 
-  // Paginate through images instead of loading all 78k into memory
-  const PAGE_SIZE = 500
+  const PAGE_SIZE = 1000
   let cursor = 0
   let totalProcessed = 0
-  const results = { ok: 0, skipped: 0, failed: 0, alreadyDone: 0 }
+  let imagesSinceGC = 0
+  const results = { ok: 0, skipped: 0, failed: 0, alreadyDone: 0, skippedExternal: 0 }
   const failures = []
 
-  // Count total first
   const totalCount = await prisma.productImage.count()
   console.log(`Total product images in DB: ${totalCount}\n`)
 
@@ -178,10 +182,7 @@ async function main() {
       ...(cursor > 0 ? { cursor: { id: cursor }, skip: 1 } : {})
     })
 
-    if (images.length === 0) {
-      hasMore = false
-      break
-    }
+    if (images.length === 0) break
 
     cursor = images[images.length - 1].id
 
@@ -191,17 +192,27 @@ async function main() {
 
       if (isAlreadyWatermarked(img.url)) {
         results.alreadyDone++
-        if (results.alreadyDone % 500 === 0) {
-          console.log(`  ... ${results.alreadyDone} already watermarked (skipping)`)
-        }
+        continue
+      }
+
+      const isLocal = isLocalUrl(img.url)
+
+      if (LOCAL_ONLY && !isLocal) {
+        results.skippedExternal++
         continue
       }
 
       try {
-        const buf = await getImageBuffer(img.url)
+        let buf
+        if (isLocal) {
+          const lp = localPathFromUrl(img.url)
+          if (!lp) { results.failed++; console.log(`  FAIL ${label} — local file not found`); continue }
+          buf = fs.readFileSync(lp)
+        } else {
+          buf = await downloadImage(img.url)
+        }
 
         if (!isImageBuffer(buf)) {
-          console.log(`  SKIP ${label} — not a valid image`)
           results.skipped++
           continue
         }
@@ -217,51 +228,52 @@ async function main() {
             where: { id: img.id },
             data: { url: newUrl, publicId: filename }
           })
-          console.log(`  OK   ${label} → ${filename} (${(wmBuf.length / 1024).toFixed(0)} KB)`)
-        } else {
-          console.log(`  OK   ${label} — would save ${filename} (${(wmBuf.length / 1024).toFixed(0)} KB)`)
         }
         results.ok++
+        imagesSinceGC++
+
+        // Log every 20th success to reduce I/O
+        if (results.ok % 20 === 0) {
+          const elapsed = ((Date.now() - startTime) / 1000).toFixed(0)
+          const rate = (results.ok / (Date.now() - startTime) * 1000).toFixed(1)
+          console.log(`  OK #${results.ok} ${label} (${rate}/s, ${elapsed}s elapsed)`)
+        }
       } catch (err) {
-        console.log(`  FAIL ${label} — ${err.message}`)
         results.failed++
-        failures.push({ id: img.id, url: img.url, error: err.message })
+        failures.push({ id: img.id, error: err.message })
+        if (results.failed % 10 === 0) {
+          console.log(`  FAIL #${results.failed} ${label} — ${err.message}`)
+        }
       }
 
-      // Memory cleanup after every image
-      tryGC()
+      if (imagesSinceGC >= GC_EVERY) {
+        tryGC()
+        imagesSinceGC = 0
+      }
 
-      // Small delay to let the event loop breathe
-      await new Promise(r => setTimeout(r, DELAY_BETWEEN_IMAGES_MS))
-
-      // Progress checkpoint
       if (totalProcessed % PROGRESS_SAVE_EVERY === 0) {
         const pct = ((totalProcessed / totalCount) * 100).toFixed(1)
-        console.log(`\n  >>> Progress: ${totalProcessed}/${totalCount} (${pct}%) — OK: ${results.ok} | Skip: ${results.skipped} | Fail: ${results.failed} | Already done: ${results.alreadyDone}\n`)
+        const elapsed = ((Date.now() - startTime) / 1000 / 60).toFixed(1)
+        console.log(`\n  >>> ${totalProcessed}/${totalCount} (${pct}%) — OK: ${results.ok} | Fail: ${results.failed} | Done: ${results.alreadyDone} | ExtSkip: ${results.skippedExternal} | ${elapsed}min\n`)
         saveProgress({ totalProcessed, totalCount, ...results, lastId: img.id })
       }
     }
 
-    // GC between pages
     tryGC()
-    console.log(`  [page done — cursor at id ${cursor}, processed ${totalProcessed}/${totalCount}]`)
 
-    if (images.length < PAGE_SIZE) {
-      hasMore = false
-    }
+    if (images.length < PAGE_SIZE) hasMore = false
   }
 
-  console.log(`\n=== Done ===`)
-  console.log(`OK: ${results.ok}  |  Skipped: ${results.skipped}  |  Failed: ${results.failed}  |  Already done: ${results.alreadyDone}`)
+  const totalElapsed = ((Date.now() - startTime) / 1000 / 60).toFixed(1)
+  console.log(`\n=== Done in ${totalElapsed} minutes ===`)
+  console.log(`OK: ${results.ok} | Skipped: ${results.skipped} | Failed: ${results.failed} | Already done: ${results.alreadyDone} | External skipped: ${results.skippedExternal}`)
   if (failures.length) {
-    console.log(`\nFailed images (${failures.length}):`)
-    failures.forEach(f => console.log(`  [${f.id}] ${f.url} — ${f.error}`))
-  }
-  if (!APPLY && results.ok > 0) {
-    console.log('\nThis was a dry run. Run with --apply to write files and update the DB.')
+    console.log(`\nFailed (${failures.length}):`)
+    failures.slice(0, 50).forEach(f => console.log(`  [${f.id}] ${f.error}`))
+    if (failures.length > 50) console.log(`  ... and ${failures.length - 50} more`)
   }
 
-  saveProgress({ done: true, totalProcessed, ...results })
+  saveProgress({ done: true, totalElapsed, totalProcessed, ...results })
 }
 
 main()
