@@ -75,19 +75,25 @@ export async function GET(request: NextRequest) {
         partner: { select: { id: true, partnerName: true } },
         variants: { orderBy: { id: 'asc' } },
         image: true,
+        pdf: true,
         categories: true,
+        faqs: { orderBy: { order: 'asc' } },
       },
       orderBy: { id: 'asc' },
     });
 
     // One row per variant (or one row for products with no variants)
     rows = products.flatMap((product) => {
+      const faqsText = (product.faqs || [])
+        .map((f: any, i: number) => `Q${i + 1}: ${f.question}\nA${i + 1}: ${f.answer}`)
+        .join('\n\n');
+
       const base = {
         ProductID: product.id,
         ProductName: product.productName,
         GenericName: product.genericName,
         Category: product.category,
-        AdditionalCategories: product.categories.map((c) => c.category).join(', '),
+        AdditionalCategories: product.categories.map((c: any) => c.category).join(', '),
         SubCategory: product.subCategory,
         SubSubCategory: product.subsubCategory,
         ProductType: product.productType,
@@ -101,23 +107,32 @@ export async function GET(request: NextRequest) {
         OutOfStock: product.outofstock,
         IsFeatured: product.isFeatured,
         IsActive: product.isActive,
-        ImageID: product.image?.id ?? null,
+        ApprovalStatus: product.approvalStatus,
+        SubmittedByRole: product.submittedByRole,
+        MetaTitle: product.metaTitle,
+        MetaDescription: product.metaDescription,
+        FocusKeyword: product.focusKeyword,
+        SchemaBrand: product.schemaBrand,
+        SKU: product.sku,
+        GTIN: product.gtin,
+        MPN: product.mpn,
+        FAQs: faqsText || null,
         ImageURL: product.image?.url ?? null,
         ImageAlt: product.image?.alt ?? null,
-        ImagePublicId: product.image?.publicId ?? null,
+        PdfURL: product.pdf?.url ?? null,
         CreatedAt: toIso(product.createdAt),
         UpdatedAt: toIso(product.updatedAt),
       };
       if (product.variants.length === 0) {
-        return [{ ...base, VariantID: null, PackingVolume: null, CompanyPrice: null, DealerPrice: null, 'Customer Price': null, Inventory: null }];
+        return [{ ...base, VariantID: null, PackingVolume: null, RetailPrice: null, PurchasePrice: null, OurPrice: null, Inventory: null }];
       }
-      return product.variants.map((v) => ({
+      return product.variants.map((v: any) => ({
         ...base,
         VariantID: v.id,
         PackingVolume: v.packingVolume,
-        CompanyPrice: v.companyPrice,
-        DealerPrice: v.dealerPrice,
-        'Customer Price': v.customerPrice,
+        RetailPrice: v.companyPrice,
+        PurchasePrice: v.dealerPrice,
+        OurPrice: v.customerPrice,
         Inventory: v.inventory,
       }));
     });

@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Pencil, Trash2, Loader2, Link, Plus, X, Eye, Search, CheckSquare } from 'lucide-react'
+import { Pencil, Trash2, Loader2, Link, Plus, X, Eye, Search, CheckSquare, Download } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -148,6 +148,7 @@ export default function ViewProductsPage() {
   const [qualityFilter, setQualityFilter] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [isBulkDeactivating, setIsBulkDeactivating] = useState(false)
+  const [isDownloading, setIsDownloading] = useState(false)
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -327,6 +328,40 @@ export default function ViewProductsPage() {
     }
   }
 
+  const handleDownload = async () => {
+    setIsDownloading(true)
+    try {
+      const params = new URLSearchParams()
+      if (filterCompanyId) params.set('companyId', filterCompanyId)
+      if (filterPartnerId) params.set('partnerId', filterPartnerId)
+      if (search) params.set('search', search)
+      if (country) params.set('country', country)
+      if (qualityFilter) params.set('qualityFilter', qualityFilter)
+
+      const response = await axios.get(`/api/product/export?${params.toString()}`, {
+        responseType: 'blob',
+      })
+
+      const url = window.URL.createObjectURL(new Blob([response.data]))
+      const link = document.createElement('a')
+      link.href = url
+      const disposition = response.headers['content-disposition']
+      const fileName = disposition
+        ? disposition.split('filename=')[1]?.replace(/"/g, '')
+        : 'products.xlsx'
+      link.setAttribute('download', fileName)
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+      toast.success('Download started')
+    } catch {
+      toast.error('Failed to download products')
+    } finally {
+      setIsDownloading(false)
+    }
+  }
+
   const toggleSelect = (id: number) => {
     setSelectedIds(prev => {
       const next = new Set(prev)
@@ -503,37 +538,53 @@ export default function ViewProductsPage() {
       </Select>
       <span>entries</span>
     </div>
-    {selectedIds.size > 0 && (
-      <div className="ml-auto flex gap-2">
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={handleBulkDeactivate}
-          disabled={isBulkDeactivating}
-          className="border-orange-400 text-orange-600 hover:bg-orange-50"
-        >
-          {isBulkDeactivating ? (
-            <Loader2 className="h-4 w-4 animate-spin mr-1" />
-          ) : (
-            <CheckSquare className="h-4 w-4 mr-1" />
-          )}
-          Deactivate ({selectedIds.size})
-        </Button>
-        <Button
-          size="sm"
-          variant="destructive"
-          onClick={handleBulkDelete}
-          disabled={isBulkDeleting}
-        >
-          {isBulkDeleting ? (
-            <Loader2 className="h-4 w-4 animate-spin mr-1" />
-          ) : (
-            <Trash2 className="h-4 w-4 mr-1" />
-          )}
-          Delete ({selectedIds.size})
-        </Button>
-      </div>
-    )}
+    <div className="ml-auto flex gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleDownload}
+        disabled={isDownloading}
+        className="border-green-400 text-green-600 hover:bg-green-50"
+      >
+        {isDownloading ? (
+          <Loader2 className="h-4 w-4 animate-spin mr-1" />
+        ) : (
+          <Download className="h-4 w-4 mr-1" />
+        )}
+        Download{filterCompanyId || filterPartnerId ? ' (Filtered)' : ' All'}
+      </Button>
+      {selectedIds.size > 0 && (
+        <>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleBulkDeactivate}
+            disabled={isBulkDeactivating}
+            className="border-orange-400 text-orange-600 hover:bg-orange-50"
+          >
+            {isBulkDeactivating ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-1" />
+            ) : (
+              <CheckSquare className="h-4 w-4 mr-1" />
+            )}
+            Deactivate ({selectedIds.size})
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={handleBulkDelete}
+            disabled={isBulkDeleting}
+          >
+            {isBulkDeleting ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-1" />
+            ) : (
+              <Trash2 className="h-4 w-4 mr-1" />
+            )}
+            Delete ({selectedIds.size})
+          </Button>
+        </>
+      )}
+    </div>
   </div>
 </div>
 
@@ -556,6 +607,9 @@ export default function ViewProductsPage() {
               <TableHead>Partner</TableHead>
               <TableHead>Variants</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>SKU</TableHead>
+              <TableHead>Focus Keyword</TableHead>
+              <TableHead>Meta Title</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -630,6 +684,15 @@ export default function ViewProductsPage() {
                       <Badge className="bg-blue-500">Featured</Badge>
                     )}
                   </div>
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground max-w-[100px] truncate" title={product.sku || ''}>
+                  {product.sku || <span className="text-gray-400">—</span>}
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground max-w-[120px] truncate" title={product.focusKeyword || ''}>
+                  {product.focusKeyword || <span className="text-gray-400">—</span>}
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground max-w-[150px] truncate" title={product.metaTitle || ''}>
+                  {product.metaTitle || <span className="text-gray-400">—</span>}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   {formatDistanceToNow(new Date(product.createdAt))} ago
