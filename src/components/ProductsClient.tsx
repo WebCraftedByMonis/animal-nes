@@ -6,6 +6,7 @@ import { track } from '@/lib/trackingClient'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import Image from 'next/image'
+import ProductImageWatermark from '@/components/ProductImageWatermark'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -979,14 +980,17 @@ export default function ProductsClient() {
                   >
                     <div className="relative aspect-square w-full bg-muted flex items-center justify-center overflow-hidden">
                       {product.image ? (
-                        <Image
-                          src={product.image.url.replace(/^http:\/\//, 'https://')}
-                          alt={product.image.alt || product.productName}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
-                          priority={i < 3}
-                        />
+                        <>
+                          <Image
+                            src={product.image.url.replace(/^http:\/\//, 'https://')}
+                            alt={product.image.alt || product.productName}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
+                            priority={i < 3}
+                          />
+                          <ProductImageWatermark size="sm" />
+                        </>
                       ) : (
                         <PawPrint className="w-10 h-10 text-muted-foreground/40" />
                       )}
@@ -1061,15 +1065,18 @@ export default function ProductsClient() {
                         image block just vanishing and leaving a shorter card. */}
                     <div className="relative aspect-square w-full bg-muted flex items-center justify-center overflow-hidden">
                       {product.image ? (
-                        <Image
-                          src={product.image.url.replace(/^http:\/\//, 'https://')}
-                          alt={product.image.alt || product.productName}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
-                          priority={false}
-                          referrerPolicy="no-referrer"
-                        />
+                        <>
+                          <Image
+                            src={product.image.url.replace(/^http:\/\//, 'https://')}
+                            alt={product.image.alt || product.productName}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
+                            priority={false}
+                            referrerPolicy="no-referrer"
+                          />
+                          <ProductImageWatermark size="sm" />
+                        </>
                       ) : (
                         <PawPrint className="w-10 h-10 text-muted-foreground/40" />
                       )}

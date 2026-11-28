@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Truck, Banknote, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
+import ProductImageWatermark from '@/components/ProductImageWatermark';
 import AddToCartClientWrapper from '@/components/AddToCartClientWrapper';
 import BuyNowButton from '@/components/BuyNowButton';
 import WishlistButton from '@/components/WishlistButton';
@@ -101,15 +102,18 @@ export default function ProductClient({ product, overview }: { product: ProductD
         <div className="md:w-1/2">
           <div className="bg-white dark:bg-zinc-900 rounded-lg shadow-md overflow-hidden relative">
             {product.image ? (
-              <Image
-                src={product.image.url.replace(/^http:\/\//, 'https://')}
-                alt={product.image.alt || product.productName}
-                width={600}
-                height={600}
-                className="w-full h-auto object-contain opacity-40"
-                priority
-                referrerPolicy="no-referrer"
-              />
+              <>
+                <Image
+                  src={product.image.url.replace(/^http:\/\//, 'https://')}
+                  alt={product.image.alt || product.productName}
+                  width={600}
+                  height={600}
+                  className="w-full h-auto object-contain opacity-40"
+                  priority
+                  referrerPolicy="no-referrer"
+                />
+                <ProductImageWatermark size="lg" position="br" />
+              </>
             ) : (
               <div className="bg-gray-100 dark:bg-zinc-800 aspect-square flex items-center justify-center">
                 <span className="text-gray-400 dark:text-gray-600">No Image Available</span>
@@ -194,6 +198,7 @@ export default function ProductClient({ product, overview }: { product: ProductD
                 priority
                 referrerPolicy="no-referrer"
               />
+              <ProductImageWatermark size="lg" position="br" />
               <WishlistButton productId={product.id} />
               <ShareButton
                 title={product.productName}

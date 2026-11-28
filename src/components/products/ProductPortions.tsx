@@ -9,6 +9,7 @@ import { ChevronRight, PawPrint } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import ProductImageWatermark from '@/components/ProductImageWatermark'
 import WishlistButton from '@/components/WishlistButton'
 import QuickAddToCartButton from '@/components/QuickAddToCartButton'
 import QuickBuyNowButton from '@/components/QuickBuyNowButton'
@@ -193,14 +194,17 @@ function PortionProductCard({
     >
       <div className="relative aspect-square w-full bg-muted flex items-center justify-center overflow-hidden">
         {product.image ? (
-          <Image
-            src={product.image.url.replace(/^http:\/\//, 'https://')}
-            alt={product.image.alt || product.productName}
-            fill
-            className="object-cover"
-            sizes="220px"
-            referrerPolicy="no-referrer"
-          />
+          <>
+            <Image
+              src={product.image.url.replace(/^http:\/\//, 'https://')}
+              alt={product.image.alt || product.productName}
+              fill
+              className="object-cover"
+              sizes="220px"
+              referrerPolicy="no-referrer"
+            />
+            <ProductImageWatermark size="sm" />
+          </>
         ) : (
           <PawPrint className="w-8 h-8 text-muted-foreground/40" />
         )}

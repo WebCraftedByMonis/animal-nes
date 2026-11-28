@@ -17,6 +17,7 @@ import { useLoginModal } from "@/contexts/LoginModalContext"
 import { useCountry } from "@/contexts/CountryContext"
 import { toProductUrl } from "@/lib/slug-utils"
 import { track } from "@/lib/trackingClient"
+import ProductImageWatermark from "@/components/ProductImageWatermark"
 
 interface Testimonial {
   id: number
@@ -174,13 +175,16 @@ const ProductShowcaseCard = ({ product, isUAE, highlighted }: { product: Showcas
   >
     <div className="relative h-36 bg-muted flex items-center justify-center overflow-hidden">
       {product.image ? (
-        <Image
-          src={product.image.url.replace(/^http:\/\//, 'https://')}
-          alt={product.image.alt || product.productName}
-          fill
-          className="object-cover"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 25vw, 20vw"
-        />
+        <>
+          <Image
+            src={product.image.url.replace(/^http:\/\//, 'https://')}
+            alt={product.image.alt || product.productName}
+            fill
+            className="object-cover"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 25vw, 20vw"
+          />
+          <ProductImageWatermark size="sm" />
+        </>
       ) : (
         <PawPrint className="w-10 h-10 text-muted-foreground/40" />
       )}
