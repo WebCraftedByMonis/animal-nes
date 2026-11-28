@@ -112,7 +112,7 @@ export default function ProductClient({ product, overview }: { product: ProductD
                   priority
                   referrerPolicy="no-referrer"
                 />
-                <ProductImageWatermark size="lg" position="br" />
+                <ProductImageWatermark size="lg" />
               </>
             ) : (
               <div className="bg-gray-100 dark:bg-zinc-800 aspect-square flex items-center justify-center">
@@ -198,7 +198,7 @@ export default function ProductClient({ product, overview }: { product: ProductD
                 priority
                 referrerPolicy="no-referrer"
               />
-              <ProductImageWatermark size="lg" position="br" />
+              <ProductImageWatermark size="lg" />
               <WishlistButton productId={product.id} />
               <ShareButton
                 title={product.productName}
