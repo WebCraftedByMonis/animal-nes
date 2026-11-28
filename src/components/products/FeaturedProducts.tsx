@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import Image from 'next/image'
+import ProductImageWatermark from '@/components/ProductImageWatermark'
 import { Badge } from '@/components/ui/badge'
 
 interface Product {
@@ -58,6 +59,7 @@ export default function FeaturedProducts() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   referrerPolicy="no-referrer"
                 />
+                <ProductImageWatermark />
               </div>
             )}
 
