@@ -12,11 +12,11 @@ export default function ProductImageWatermark({
 
   return (
     <img
-      src="/logo-removebg-preview.png"
+      src="/logo.png"
       alt=""
       aria-hidden="true"
       draggable={false}
-      className={`absolute ${pos} ${dims} opacity-40 pointer-events-none select-none z-10`}
+      className={`absolute ${pos} ${dims} opacity-60 pointer-events-none select-none z-10`}
     />
   )
 }
