@@ -355,7 +355,7 @@ export default function JobApplicantFormClient() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>✅ Declaration
-                    I solemnly declare that all the information provided in this form is true, accurate, and complete to the best of my knowledge. I understand that this information may be stored, viewed, or published (where required) on the official website www.animalwellness.shop for employment processing purposes.</FormLabel>
+                    I solemnly declare that all the information provided in this form is true, accurate, and complete to the best of my knowledge. I understand that this information may be stored, viewed, or published (where required) on the official website animalwellness.shop for employment processing purposes.</FormLabel>
                   <FormControl>
                     <select {...field} className="input w-full border px-2 py-2 rounded">
                       <option value="AGREED">Agreed</option>

@@ -1,48 +1,40 @@
-import { createClient, type RedisClientType } from 'redis'
-
-// One shared, lazily-connected Redis client for the whole app — used by
-// both the rate limiter (src/lib/rateLimit.ts) and the read-through cache
-// (src/lib/cache.ts) so they don't each open their own connection.
-//
-// Bounded hard: if Redis is unreachable, callers must never hang waiting
-// for it — both the rate limiter and the cache exist purely as
-// optimizations/guards and are designed to fail open, but that only works
-// if a stalled connection attempt can't block the request itself. A
-// customer-facing page timing out because Redis was slow to answer would
-// be strictly worse than not having caching/rate-limiting at all.
+// If REDIS_URL is not set, skip everything — no import, no client, no
+// connection attempts. The `redis` package is only loaded on first use.
 
 const CONNECT_TIMEOUT_MS = 2000
 
-let client: RedisClientType | null = null
+let client: any | null = null
 let connectPromise: Promise<void> | null = null
+let createClientFn: typeof import('redis').createClient | null = null
 
-function getClient(): RedisClientType | null {
+async function loadRedisModule() {
+  if (!createClientFn) {
+    const mod = await import('redis')
+    createClientFn = mod.createClient
+  }
+}
+
+async function getClient(): Promise<any | null> {
   const redisUrl = process.env.REDIS_URL
   if (!redisUrl) return null
 
   if (!client) {
-    // .env stores REDIS_URL as "host:port" (no redis:// prefix) with the
-    // password in a separate REDIS_TOKEN var, Redis Cloud style.
+    await loadRedisModule()
     const [host, portStr] = redisUrl.split(':')
-    client = createClient({
+    client = createClientFn!({
       socket: {
         host,
         port: Number(portStr),
         connectTimeout: CONNECT_TIMEOUT_MS,
-        // We already re-attempt a connection per call (see below) — don't
-        // let the client's own retry loop extend a single request's wait.
         reconnectStrategy: false,
       },
       password: process.env.REDIS_TOKEN,
     })
-    client.on('error', (err) => console.error('[Redis] client error:', err.message))
+    client.on('error', (err: Error) => console.error('[Redis] client error:', err.message))
   }
   return client
 }
 
-// Exported so callers (cache.ts, rateLimit.ts) can bound individual
-// commands too, not just the initial connect — a connection that's
-// technically open but stalled mid-command is the same risk either way.
 export function withTimeout<T>(promise: Promise<T>, ms: number = CONNECT_TIMEOUT_MS): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`Redis operation timed out after ${ms}ms`)), ms)
@@ -53,15 +45,15 @@ export function withTimeout<T>(promise: Promise<T>, ms: number = CONNECT_TIMEOUT
   })
 }
 
-export async function getConnectedRedisClient(): Promise<RedisClientType | null> {
-  const c = getClient()
+export async function getConnectedRedisClient(): Promise<any | null> {
+  const c = await getClient()
   if (!c) return null
 
   if (!c.isOpen) {
     if (!connectPromise) {
       connectPromise = withTimeout(c.connect(), CONNECT_TIMEOUT_MS).then(
         () => undefined,
-        (err) => {
+        (err: Error) => {
           console.error('[Redis] connect failed:', err.message)
           connectPromise = null
         }
