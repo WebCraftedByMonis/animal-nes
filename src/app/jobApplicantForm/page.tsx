@@ -4,6 +4,7 @@ import JobApplicantFormClient from './JobApplicantFormClient'
 export const metadata: Metadata = {
   title: 'Job Application Form | Apply for Veterinary & Animal Care Jobs',
   description: 'Apply for jobs in veterinary sciences, animal care, livestock management, and agriculture sector. Submit your application for positions in veterinary clinics, farms, and animal healthcare companies across Pakistan.',
+  robots: { index: false, follow: true },
   keywords: [
     'veterinary jobs Pakistan',
     'animal care jobs',

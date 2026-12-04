@@ -9,6 +9,7 @@ export const revalidate = 3600 // Revalidate every hour
 export const metadata: Metadata = {
   title: 'Forms & Applications - Animal Wellness Services',
   description: 'Explore our collection of forms and applications for various veterinary services, registrations, and animal care programs. Easy online form submission with secure processing.',
+  robots: { index: false, follow: true },
   keywords: [
     'veterinary forms', 'animal registration forms', 'pet care applications', 'veterinary services forms',
     'animal wellness forms', 'pet registration', 'veterinary applications', 'animal care forms',

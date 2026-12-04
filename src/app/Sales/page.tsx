@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Sales Partners',
   description: 'Connect with trusted retailers and distributors in your area. Find sales and marketing partners for animal care products.',
   keywords: ['sales partners', 'distributors', 'retailers', 'animal care', 'marketing partners'],
+  robots: { index: false, follow: true },
   alternates: {
     canonical: `${getSiteUrl()}/Sales`,
   },

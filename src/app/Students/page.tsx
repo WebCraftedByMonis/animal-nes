@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Students',
   description: 'Connect with students specializing in veterinary sciences, poultry, dairy, fisheries, science, and arts.',
   keywords: ['students', 'veterinary sciences', 'poultry', 'dairy', 'fisheries', 'science', 'arts', 'education'],
+  robots: { index: false, follow: true },
   alternates: {
     canonical: `${getSiteUrl()}/Students`,
   },

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Farmers',
   description: 'Connect with farmers specializing in livestock, dairy, poultry, crop, fish, and mixed farming.',
   keywords: ['farmers', 'livestock farming', 'dairy farming', 'poultry farming', 'crop farming', 'fish farming', 'mixed farming'],
+  robots: { index: false, follow: true },
   alternates: {
     canonical: `${getSiteUrl()}/Farmers`,
   },

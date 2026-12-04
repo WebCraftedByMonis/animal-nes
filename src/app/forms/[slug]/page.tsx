@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return {
       title: `${form.title} | Animal Wellness Forms`,
       description: form.description || `Submit ${form.title} - Secure online form submission for animal wellness services.`,
+      robots: { index: false, follow: true },
       keywords: [
         form.title,
         `${form.title} form`,

@@ -61,11 +61,6 @@ function getPartnerUrl(partnerType: string | null | undefined, id: number): stri
   if (!partnerType) return null;
   const g = PARTNER_TYPE_GROUPS as Record<string, readonly string[]>;
   if (g.veterinarian.includes(partnerType)) return `${BASE_URL}/Veternarians/${id}`;
-  if (g.sales.includes(partnerType)) return `${BASE_URL}/Sales/${id}`;
-  if (g.veterinary_assistant.includes(partnerType)) return `${BASE_URL}/VeterinaryAssistants/${id}`;
-  if (g.student.includes(partnerType)) return `${BASE_URL}/Students/${id}`;
-  if (g.faculty.includes(partnerType)) return `${BASE_URL}/Faculty/${id}`;
-  if (g.farmer.includes(partnerType)) return `${BASE_URL}/Farmers/${id}`;
   return null;
 }
 
@@ -141,16 +136,9 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
     { url: `${BASE_URL}/jobvacancy`, lastModified: now },
     { url: `${BASE_URL}/traditionaljobposts`, lastModified: now },
     { url: `${BASE_URL}/Veternarians`, lastModified: now },
-    { url: `${BASE_URL}/VeterinaryAssistants`, lastModified: now },
-    { url: `${BASE_URL}/Students`, lastModified: now },
-    { url: `${BASE_URL}/Sales`, lastModified: now },
     { url: `${BASE_URL}/Companies`, lastModified: now },
     { url: `${BASE_URL}/buy`, lastModified: now },
     { url: `${BASE_URL}/animal-news`, lastModified: now },
-    { url: `${BASE_URL}/Applicants`, lastModified: now },
-    { url: `${BASE_URL}/Faculty`, lastModified: now },
-    { url: `${BASE_URL}/Farmers`, lastModified: now },
-    { url: `${BASE_URL}/forms`, lastModified: now },
   ];
 
   const partnerPages = partners

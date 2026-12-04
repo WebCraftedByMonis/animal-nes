@@ -72,6 +72,7 @@ export async function generateMetadata({
     return {
       title: `${data.name} - ${data.expectedPosition || 'Applicant'} | Animal Wellness`,
       description: description.substring(0, 160), // Keep under 160 chars for SEO
+      robots: { index: false, follow: true },
       keywords: [
         data.name,
         data.expectedPosition,

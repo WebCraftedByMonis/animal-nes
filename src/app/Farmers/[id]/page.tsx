@@ -97,6 +97,7 @@ export async function generateMetadata({
     return {
       title: ` ${data.partnerName} - Farmer `,
       description: description.substring(0, 160), // Keep under 160 chars for SEO
+      robots: { index: false, follow: true },
       openGraph: {
         title: ` ${data.partnerName} - Farmer`,
         description: `${qualifications || 'Farmer'} at Animal Wellness. ${location ? `Located in ${location}.` : ''} Connect with farmers and agricultural professionals.`,
