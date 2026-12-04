@@ -20,6 +20,7 @@ export const PRODUCT_SITEMAP_QUALITY_GATE = Prisma.sql`
   AND LOWER(TRIM(p.category)) NOT IN (
     'veterinary supplies online', 'null', 'shop', 'food', 'care', 'supplements', ''
   )
+  AND p.id NOT IN (9676, 10733, 9507)
 `;
 
 export const dynamic = 'force-dynamic';

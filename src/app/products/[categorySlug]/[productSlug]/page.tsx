@@ -14,6 +14,11 @@ export const dynamicParams = true
 
 const BASE_URL = getSiteUrl()
 
+const JUNK_CATEGORIES = new Set([
+  'veterinary supplies online', 'null', 'shop', 'food', 'care', 'supplements', '',
+])
+const EXCLUDED_PRODUCT_IDS = new Set([9676, 10733, 9507])
+
 const getProduct = cache(async (numId: number) => {
   const now = new Date()
   const product = await prisma.product.findUnique({
@@ -145,9 +150,17 @@ export async function generateMetadata({
       ? `${data.metaTitle.trim()} | Animal Wellness`
       : `${data.productName}${genericPart}${sizePart} — Price in Pakistan | Animal Wellness`
 
+    const shouldNoindex =
+      EXCLUDED_PRODUCT_IDS.has(data.id) ||
+      JUNK_CATEGORIES.has((data.category ?? '').toLowerCase().trim()) ||
+      !data.description || data.description.length < 200 ||
+      !data.image ||
+      !prices?.length
+
     return {
       title,
       description: metaDescription,
+      ...(shouldNoindex ? { robots: { index: false, follow: true } } : {}),
       keywords: [
         data.productName, data.genericName, normalizedCat, data.subCategory,
         data.company?.companyName, `buy ${data.productName}`, `${data.genericName} price`,
