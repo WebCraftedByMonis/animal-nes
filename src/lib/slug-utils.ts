@@ -47,8 +47,8 @@ export function toCategorySlugForUrl(category: string | null | undefined): strin
   return toSlug(category) || 'general'
 }
 
-export function toProductSlug(productName: string, id: number): string {
-  const base = toSlug(productName) || 'product'
+export function toProductSlug(productName: string, id: number, slug?: string | null): string {
+  const base = slug || toSlug(productName) || 'product'
   return `${base}-${id}`
 }
 
@@ -56,8 +56,9 @@ export function toProductUrl(product: {
   id: number
   productName: string
   category?: string | null
+  slug?: string | null
 }): string {
-  return `/products/${toCategorySlugForUrl(product.category)}/${toProductSlug(product.productName, product.id)}`
+  return `/products/${toCategorySlugForUrl(product.category)}/${toProductSlug(product.productName, product.id, product.slug)}`
 }
 
 // Extracts the numeric ID appended at the end of a product slug (e.g. "tylosin-500-12345" → 12345)

@@ -182,3 +182,15 @@ body {
     --navbar-height: 64px;
   }
 }
+
+.urdu-summary {
+  font-family: var(--font-urdu), serif;
+  line-height: 2.2;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: oklch(0.97 0.01 110);
+}
+:is(.dark) .urdu-summary {
+  background: oklch(0.25 0.01 110);
+}

@@ -204,9 +204,9 @@ async function buildProductSitemap(pageNum: number): Promise<Entry[]> {
   const skip = (pageNum - 1) * PRODUCTS_PER_SITEMAP;
 
   const products = await prisma.$queryRaw<
-    { id: number; productName: string; category: string | null; updatedAt: Date }[]
+    { id: number; productName: string; slug: string | null; category: string | null; updatedAt: Date }[]
   >`
-    SELECT p.id, p.productName, p.category, p.updatedAt
+    SELECT p.id, p.productName, p.slug, p.category, p.updatedAt
     FROM Product p
     WHERE ${PRODUCT_SITEMAP_QUALITY_GATE}
     ORDER BY p.updatedAt DESC

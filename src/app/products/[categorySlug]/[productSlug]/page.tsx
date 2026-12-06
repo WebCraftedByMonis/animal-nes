@@ -272,7 +272,10 @@ export default async function ProductPage({
     : []
 
   const normalizedCategory = normalizeCategory(data.category)
-  const sections = parseDescriptionSections(data.description)
+  const isHtmlDescription = !!data.description && data.description.trimStart().startsWith('<')
+  const sections = isHtmlDescription
+    ? { overview: '', benefits: null, nutritional: null, suitableFor: null, usage: null } as ParsedSections
+    : parseDescriptionSections(data.description)
   // Per-product FAQs (admin-managed, see ProductFaq) take over from the
   // generic site-wide list once at least one is set.
   const effectiveFaqs = data.faqs.length > 0
@@ -436,7 +439,11 @@ export default async function ProductPage({
           {data.description && (
             <section aria-labelledby="overview-heading">
               <h2 id="overview-heading" className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Product Overview</h2>
-              <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed">{data.description}</div>
+              {isHtmlDescription ? (
+                <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed" dangerouslySetInnerHTML={{ __html: data.description }} />
+              ) : (
+                <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed">{data.description}</div>
+              )}
             </section>
           )}
 
