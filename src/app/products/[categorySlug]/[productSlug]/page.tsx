@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 import { BLOCKED_CATEGORIES, toSlug as toCategorySlug, getDisplayLabel } from '@/lib/category-utils'
 import { extractIdFromProductSlug, toCategorySlugForUrl, toProductUrl, toSlug } from '@/lib/slug-utils'
 import { getSiteUrl } from '@/lib/site-url'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 
 export const revalidate = 1800
 export const dynamicParams = true
@@ -440,7 +441,7 @@ export default async function ProductPage({
             <section aria-labelledby="overview-heading">
               <h2 id="overview-heading" className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Product Overview</h2>
               {isHtmlDescription ? (
-                <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed" dangerouslySetInnerHTML={{ __html: data.description }} />
+                <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.description) }} />
               ) : (
                 <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed">{data.description}</div>
               )}

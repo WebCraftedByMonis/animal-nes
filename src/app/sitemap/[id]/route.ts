@@ -73,7 +73,7 @@ function getPartnerUrl(partnerType: string | null | undefined, id: number): stri
 // thousand URLs, not tens of thousands.
 async function buildNonProductSitemap(): Promise<Entry[]> {
   const now = new Date();
-  const [partners, companies, news, vacancies, jobPosts, sellAnimals, dynamicForms, categories, brandRows] =
+  const [partners, companies, news, vacancies, jobPosts, sellAnimals, dynamicForms, categories, brandRows, subcategoryRows] =
     await Promise.all([
       prisma.partner.findMany({
         where: { partnerImage: { isNot: null } },
@@ -109,6 +109,17 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
         HAVING count >= 50
         ORDER BY count DESC
       `,
+      prisma.$queryRaw<{ subCategory: string }[]>`
+        SELECT subCategory, COUNT(*) as count
+        FROM Product
+        WHERE isActive = 1
+          AND subCategory IS NOT NULL
+          AND CHAR_LENGTH(TRIM(subCategory)) > 2
+          AND LOWER(TRIM(subCategory)) NOT IN ('null', 'n/a', 'other', 'general', 'uncategorized', '')
+        GROUP BY subCategory
+        HAVING count >= 3
+        ORDER BY count DESC
+      `,
     ]);
 
   // These are the pages the site is actually trying to rank on — they were
@@ -118,6 +129,11 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
   // avoid two divergent sitemap implementations going forward.
   const categoryPages: Entry[] = categories.map(c => ({
     url: `${BASE_URL}/products/category/${c.slug}`,
+    lastModified: now,
+  }));
+
+  const subcategoryPages: Entry[] = subcategoryRows.map(r => ({
+    url: `${BASE_URL}/products/category/${toSlug(r.subCategory)}`,
     lastModified: now,
   }));
 
@@ -183,6 +199,7 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
   return [
     ...staticPages,
     ...categoryPages,
+    ...subcategoryPages,
     ...brandPages,
     ...partnerPages,
     ...companyPages,
