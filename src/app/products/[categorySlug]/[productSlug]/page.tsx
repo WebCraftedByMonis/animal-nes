@@ -6,7 +6,7 @@ import ProductReviewSection from '@/components/ProductReviewSection'
 import RelatedProductsClient from '@/components/products/RelatedProductsClient'
 import { prisma } from '@/lib/prisma'
 import { BLOCKED_CATEGORIES, toSlug as toCategorySlug, getDisplayLabel } from '@/lib/category-utils'
-import { extractIdFromProductSlug, toCategorySlugForUrl, toProductUrl, toSlug } from '@/lib/slug-utils'
+import { extractIdFromProductSlug, toCategorySlugForUrl, toProductSlug, toProductUrl, toSlug } from '@/lib/slug-utils'
 import { getSiteUrl } from '@/lib/site-url'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 
@@ -210,9 +210,14 @@ export default async function ProductPage({
     return notFound()
   }
 
-  if (!data || !data.isActive) {
-    console.error(`[product-page-debug] 404 for product id ${numId} (slug "${productSlug}"): ${!data ? 'no such product' : `isActive=${data.isActive}, approvalStatus=${data.approvalStatus}, category="${data.category}"`}`)
+  if (!data) {
+    console.error(`[product-page-debug] 404 for product id ${numId} (slug "${productSlug}"): no such product`)
     return notFound()
+  }
+
+  if (!data.isActive) {
+    const hubSlug = toCategorySlugForUrl(data.category)
+    permanentRedirect(`/products/category/${hubSlug}`)
   }
 
   // Canonical enforcement: a product is reachable at /products/{any-real-
@@ -225,9 +230,9 @@ export default async function ProductPage({
   // treats identically to 301 for ranking/link-equity purposes) straight to
   // the correct URL instead of rendering.
   const correctCatSlug = toCategorySlugForUrl(data.category)
+  const correctProdSlug = toProductSlug(data.productName, data.id, data.slug)
   const canonicalUrl = toProductUrl(data)
-  const isCanonical = categorySlug === correctCatSlug
-  if (!isCanonical) {
+  if (categorySlug !== correctCatSlug || productSlug !== correctProdSlug) {
     permanentRedirect(canonicalUrl)
   }
 
