@@ -18,7 +18,7 @@ const BASE_URL = getSiteUrl()
 const JUNK_CATEGORIES = new Set([
   'veterinary supplies online', 'null', 'shop', 'food', 'care', 'supplements', '',
 ])
-const EXCLUDED_PRODUCT_IDS = new Set([9676, 10733, 9507])
+const EXCLUDED_PRODUCT_IDS = new Set([9676, 10733, 9507, 381])
 
 const getProduct = cache(async (numId: number) => {
   const now = new Date()
