@@ -18,7 +18,7 @@ const BASE_URL = getSiteUrl()
 const JUNK_CATEGORIES = new Set([
   'veterinary supplies online', 'null', 'shop', 'food', 'care', 'supplements', '',
 ])
-const EXCLUDED_PRODUCT_IDS = new Set([9676, 10733, 9507, 381])
+const EXCLUDED_PRODUCT_IDS = new Set([9676, 10733, 9507, 381, 10464, 46028, 42051])
 
 const getProduct = cache(async (numId: number) => {
   const now = new Date()
@@ -104,10 +104,11 @@ const FAQ_ITEMS = [
 ]
 
 const SHIPPING_INFO = [
-  { label: 'Standard Delivery', value: '2–5 business days' },
-  { label: 'Express Delivery', value: '1–2 business days (major cities)' },
+  { label: 'Delivery Charge', value: 'PKR 350 (flat rate)' },
+  { label: 'Handling Time', value: '0–1 business day' },
+  { label: 'Transit Time', value: '3–5 business days' },
   { label: 'Cash on Delivery', value: 'Available nationwide' },
-  { label: 'Coverage', value: 'Pakistan only' },
+  { label: 'Coverage', value: 'Pakistan' },
 ]
 
 export async function generateMetadata({
