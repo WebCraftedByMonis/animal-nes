@@ -317,7 +317,7 @@ export default async function Home() {
       },
       shippingConditions: [
         {
-          "@type": "OfferShippingDetails",
+          "@type": "ShippingConditions",
           shippingDestination: {
             "@type": "DefinedRegion",
             addressCountry: "PK"
@@ -344,7 +344,7 @@ export default async function Home() {
           }
         },
         {
-          "@type": "OfferShippingDetails",
+          "@type": "ShippingConditions",
           shippingDestination: {
             "@type": "DefinedRegion",
             addressCountry: "PK"

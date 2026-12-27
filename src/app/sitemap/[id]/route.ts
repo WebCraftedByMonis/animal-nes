@@ -157,7 +157,6 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
     { url: `${BASE_URL}/buy`, lastModified: now },
     { url: `${BASE_URL}/animal-news`, lastModified: now },
     { url: `${BASE_URL}/shipping-policy`, lastModified: now },
-    { url: `${BASE_URL}/return-policy`, lastModified: now },
   ];
 
   const partnerPages = partners

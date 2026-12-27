@@ -4,6 +4,7 @@ import { getSiteUrl } from '@/lib/site-url'
 export const metadata: Metadata = {
   title: 'Return Policy — Animal Wellness',
   description: 'Return and refund policy for Animal Wellness orders.',
+  robots: { index: false, follow: false },
   alternates: {
     canonical: `${getSiteUrl()}/return-policy`,
   },

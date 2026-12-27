@@ -111,11 +111,6 @@ export default function Footer() {
                   Shipping Policy
                 </Link>
               </li>
-              <li>
-                <Link href="/return-policy" className="text-muted-foreground-dark hover:text-background transition-colors">
-                  Return Policy
-                </Link>
-              </li>
               <li className="text-muted-foreground-dark text-sm">
                 67-K Block, Commercial Market, DHA Phase-1, Lahore
               </li>
@@ -183,9 +178,6 @@ export default function Footer() {
               </Link>
               <Link href="/shipping-policy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
                 Shipping Policy
-              </Link>
-              <Link href="/return-policy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
-                Return Policy
               </Link>
             </div>
           </div>
