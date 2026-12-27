@@ -294,6 +294,74 @@ export default async function Home() {
     serviceArea: {
       "@type": "Country",
       name: "Pakistan"
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Animal Wellness Products",
+      itemListElement: {
+        "@type": "OfferCatalog",
+        name: "Veterinary Products"
+      }
+    },
+    shippingPolicy: {
+      "@type": "ShippingService",
+      name: "Standard Delivery — Pakistan",
+      shippingDestination: {
+        "@type": "DefinedRegion",
+        addressCountry: "PK"
+      },
+      deliveryTime: {
+        "@type": "ShippingDeliveryTime",
+        handlingTime: {
+          "@type": "QuantitativeValue",
+          minValue: 0,
+          maxValue: 1,
+          unitCode: "DAY"
+        },
+        transitTime: {
+          "@type": "QuantitativeValue",
+          minValue: 3,
+          maxValue: 5,
+          unitCode: "DAY"
+        }
+      },
+      shippingConditions: [
+        {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: 350,
+            currency: "PKR"
+          },
+          orderValue: {
+            "@type": "MonetaryAmount",
+            minValue: 0,
+            maxValue: 9999.99,
+            currency: "PKR"
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "PK"
+          }
+        },
+        {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: 0,
+            currency: "PKR"
+          },
+          orderValue: {
+            "@type": "MonetaryAmount",
+            minValue: 10000,
+            currency: "PKR"
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "PK"
+          }
+        }
+      ]
     }
   };
 

@@ -9,6 +9,7 @@ import { AnimalCartItem } from '../../../types/animal'
 import { SuggestiveInput } from '@/components/shared/SuggestiveInput'
 import { getWhatsAppUrl } from '@/lib/whatsapp-utils'
 import { track } from '@/lib/trackingClient'
+import { getShippingCharge, getAmountUntilFreeShipping } from '@/lib/shipping'
 
 interface CheckoutProps {
     cartItems: CartItem[]
@@ -18,12 +19,10 @@ interface CheckoutProps {
 const COUNTRY_CONFIG = {
     pakistan: {
         currency: 'PKR',
-        deliveryCharge: 350,
         provinces: ['Punjab', 'Sindh', 'Balochistan', 'Khyber Pakhtunkhwa', 'Gilgit Baltistan', 'Kashmir', 'Islamabad'],
     },
     uae: {
         currency: 'AED',
-        deliveryCharge: 25,
         provinces: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah'],
     },
 } as const
@@ -114,7 +113,7 @@ export default function CheckoutClient({ cartItems, animalCartItems }: CheckoutP
     }
 
     const config = COUNTRY_CONFIG[country]
-    const { currency, deliveryCharge } = config
+    const { currency } = config
 
     // Calculate subtotal with discounted prices
     const subtotal =
@@ -128,7 +127,8 @@ export default function CheckoutClient({ cartItems, animalCartItems }: CheckoutP
 
     const totalSavings = originalSubtotal - subtotal
 
-    // Calculate total with country-based shipping charge
+    const deliveryCharge = getShippingCharge(country, subtotal)
+    const amountUntilFree = getAmountUntilFreeShipping(country, subtotal)
     const total = subtotal + deliveryCharge
 
     const isOnlinePayment = paymentMethod && !paymentMethod.startsWith('CASH ON DELIVERY')
@@ -266,8 +266,17 @@ export default function CheckoutClient({ cartItems, animalCartItems }: CheckoutP
                         required
                     />
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Delivery charges: <span className="font-semibold text-green-500">{currency} {deliveryCharge.toFixed(2)}</span>
+                        {deliveryCharge === 0 ? (
+                            <span className="font-semibold text-green-500">Free delivery</span>
+                        ) : (
+                            <>Delivery charges: <span className="font-semibold text-green-500">{currency} {deliveryCharge.toFixed(2)}</span></>
+                        )}
                     </p>
+                    {amountUntilFree !== null && (
+                        <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                            Add {currency} {amountUntilFree.toLocaleString()} more for free delivery
+                        </p>
+                    )}
                 </div>
 
                 <SuggestiveInput
@@ -346,7 +355,13 @@ export default function CheckoutClient({ cartItems, animalCartItems }: CheckoutP
                                 <td colSpan={2} className="text-right p-2">
                                     Delivery Charges:
                                 </td>
-                                <td className="text-right p-2">{currency} {deliveryCharge.toFixed(2)}</td>
+                                <td className="text-right p-2">
+                                    {deliveryCharge === 0 ? (
+                                        <span className="text-green-500 font-medium">Free</span>
+                                    ) : (
+                                        <>{currency} {deliveryCharge.toFixed(2)}</>
+                                    )}
+                                </td>
                             </tr>
                             <tr className="font-bold bg-gray-50 dark:bg-gray-800">
                                 <td colSpan={2} className="text-right p-2">Total:</td>

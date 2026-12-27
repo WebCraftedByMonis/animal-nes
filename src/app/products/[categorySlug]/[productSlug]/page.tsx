@@ -104,7 +104,7 @@ const FAQ_ITEMS = [
 ]
 
 const SHIPPING_INFO = [
-  { label: 'Delivery Charge', value: 'PKR 350 (flat rate)' },
+  { label: 'Delivery', value: 'PKR 350 · FREE on orders over PKR 10,000' },
   { label: 'Handling Time', value: '0–1 business day' },
   { label: 'Transit Time', value: '3–5 business days' },
   { label: 'Cash on Delivery', value: 'Available nationwide' },
