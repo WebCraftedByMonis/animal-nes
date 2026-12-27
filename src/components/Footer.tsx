@@ -106,8 +106,24 @@ export default function Footer() {
                   Contact
                 </Link>
               </li>
+              <li>
+                <Link href="/shipping-policy" className="text-muted-foreground-dark hover:text-background transition-colors">
+                  Shipping Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/return-policy" className="text-muted-foreground-dark hover:text-background transition-colors">
+                  Return Policy
+                </Link>
+              </li>
               <li className="text-muted-foreground-dark text-sm">
-                Address: 67-K Block, Commercial Market, DHA Phase-1, Lahore
+                67-K Block, Commercial Market, DHA Phase-1, Lahore
+              </li>
+              <li className="text-muted-foreground-dark text-sm">
+                animalwellnessshop@gmail.com
+              </li>
+              <li className="text-muted-foreground-dark text-sm">
+                WhatsApp: 0335-4145431 · Phone: 0333-4145431
               </li>
             </ul>
 
@@ -161,14 +177,16 @@ export default function Footer() {
             <p className="text-muted-foreground-dark text-sm">
               © {new Date().getFullYear()} AnimalWellness. All rights reserved.
             </p>
-            <div className="flex gap-6">
+            <div className="flex flex-wrap gap-6">
               <Link href="/Privacy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
                 Privacy Policy
               </Link>
-              <Link href="/" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
-                Terms of Service
+              <Link href="/shipping-policy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
+                Shipping Policy
               </Link>
-            
+              <Link href="/return-policy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
+                Return Policy
+              </Link>
             </div>
           </div>
         </div>

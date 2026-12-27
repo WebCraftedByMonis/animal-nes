@@ -303,35 +303,24 @@ export default async function Home() {
         name: "Veterinary Products"
       }
     },
-    shippingPolicy: {
+    hasShippingService: {
       "@type": "ShippingService",
       name: "Standard Delivery — Pakistan",
-      shippingDestination: {
-        "@type": "DefinedRegion",
-        addressCountry: "PK"
-      },
-      deliveryTime: {
-        "@type": "ShippingDeliveryTime",
-        handlingTime: {
+      handlingTime: {
+        "@type": "ServicePeriod",
+        duration: {
           "@type": "QuantitativeValue",
           minValue: 0,
           maxValue: 1,
-          unitCode: "DAY"
-        },
-        transitTime: {
-          "@type": "QuantitativeValue",
-          minValue: 3,
-          maxValue: 5,
           unitCode: "DAY"
         }
       },
       shippingConditions: [
         {
           "@type": "OfferShippingDetails",
-          shippingRate: {
-            "@type": "MonetaryAmount",
-            value: 350,
-            currency: "PKR"
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "PK"
           },
           orderValue: {
             "@type": "MonetaryAmount",
@@ -339,26 +328,45 @@ export default async function Home() {
             maxValue: 9999.99,
             currency: "PKR"
           },
-          shippingDestination: {
-            "@type": "DefinedRegion",
-            addressCountry: "PK"
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: 350,
+            currency: "PKR"
+          },
+          transitTime: {
+            "@type": "ServicePeriod",
+            duration: {
+              "@type": "QuantitativeValue",
+              minValue: 3,
+              maxValue: 5,
+              unitCode: "DAY"
+            }
           }
         },
         {
           "@type": "OfferShippingDetails",
-          shippingRate: {
-            "@type": "MonetaryAmount",
-            value: 0,
-            currency: "PKR"
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "PK"
           },
           orderValue: {
             "@type": "MonetaryAmount",
             minValue: 10000,
             currency: "PKR"
           },
-          shippingDestination: {
-            "@type": "DefinedRegion",
-            addressCountry: "PK"
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: 0,
+            currency: "PKR"
+          },
+          transitTime: {
+            "@type": "ServicePeriod",
+            duration: {
+              "@type": "QuantitativeValue",
+              minValue: 3,
+              maxValue: 5,
+              unitCode: "DAY"
+            }
           }
         }
       ]

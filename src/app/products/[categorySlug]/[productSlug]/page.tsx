@@ -547,6 +547,11 @@ export default async function ProductPage({
                 </div>
               ))}
             </dl>
+            <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+              <Link href="/shipping-policy" className="text-emerald-600 dark:text-emerald-400 underline">Full shipping policy</Link>
+              {' · '}
+              <Link href="/contact" className="text-emerald-600 dark:text-emerald-400 underline">Contact us</Link>
+            </p>
           </section>
 
           <section aria-labelledby="faq-heading">
