@@ -485,7 +485,7 @@ export default function LandingPage({ initialTestimonials, trendingProducts = []
       <div className="bg-amber-400 text-amber-900 py-3 px-4">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 text-center">
           <span className="font-bold text-sm sm:text-base">
-            {isUAE ? "🔥 Free Delivery on Orders Above AED 300" : "🔥 Free Delivery on Orders Above Rs. 3000"}
+            {isUAE ? "🔥 Free Delivery on Orders Above AED 300" : "🔥 Free Delivery on Orders Above Rs. 10,000"}
           </span>
           <span className="hidden sm:block text-amber-700">|</span>
           <span className="font-bold text-sm sm:text-base">
