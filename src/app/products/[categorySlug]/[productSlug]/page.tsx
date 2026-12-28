@@ -292,15 +292,8 @@ export default async function ProductPage({
     ? reviews.reduce((s: number, r: { rating: number }) => s + r.rating, 0) / reviews.length
     : null
 
-  // Only real, positive prices count as an "offer" — Math.min/max over an
-  // empty array (e.g. every variant has a null/0 customerPrice) yields
-  // Infinity/-Infinity, which serializes as `null` in the JSON-LD and makes
-  // Google reject the whole Product as having no valid offers/review/
-  // aggregateRating (the "Either 'offers', 'review' or 'aggregateRating'
-  // should be specified" error in Search Console).
-  const validPrices: number[] = (data.variants ?? [])
-    .map((v: any) => v.customerPrice)
-    .filter((p: unknown): p is number => typeof p === 'number' && p > 0)
+  const validVariants = (data.variants ?? [])
+    .filter((v: any) => typeof v.customerPrice === 'number' && v.customerPrice > 0)
 
   const serializedReviews = reviews.map((r: any) => ({
     id: r.id,
@@ -310,12 +303,36 @@ export default async function ProductPage({
     user: { name: r.user.name as string | null, image: r.user.image as string | null },
   }))
 
+  function toCleanImageUrl(url: string): string {
+    const filename = url.split('/').pop() ?? ''
+    if (!filename.startsWith('wm-')) return url
+    const m = filename.match(/^wm-(product-\d+-[a-f0-9]+)_(png|jpe?g|webp)-/)
+    if (!m) return url
+    const base = url.substring(0, url.lastIndexOf('/') + 1)
+    return `${base}${m[1]}.${m[2]}`
+  }
+
+  const cleanImageUrl = data.image?.url ? toCleanImageUrl(data.image.url) : undefined
+  const availability = data.outofstock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'
+
+  const offersList = validVariants.map((v: any) => ({
+    '@type': 'Offer',
+    price: v.customerPrice,
+    priceCurrency: 'PKR',
+    availability,
+    itemCondition: 'https://schema.org/NewCondition',
+    url: `${BASE_URL}${canonicalUrl}`,
+    sku: String(v.id),
+    ...(v.packingVolume && { name: v.packingVolume }),
+    seller: { '@type': 'Organization', name: 'Animal Wellness' },
+  }))
+
   const productSchema = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
     name: data.productName,
     description: data.description || `${data.productName} - Quality veterinary product`,
-    ...(data.image?.url && { image: data.image.url }),
+    ...(cleanImageUrl && { image: cleanImageUrl }),
     brand: { '@type': 'Brand', name: data.schemaBrand?.trim() || data.company?.companyName || 'Animal Wellness' },
     manufacturer: { '@type': 'Organization', name: data.company?.companyName || 'Animal Wellness' },
     category: normalizedCategory,
@@ -338,17 +355,8 @@ export default async function ProductPage({
         datePublished: r.createdAt.split('T')[0],
       })),
     }),
-    ...(validPrices.length > 0 && {
-      offers: {
-        '@type': 'AggregateOffer',
-        lowPrice: Math.min(...validPrices),
-        highPrice: Math.max(...validPrices),
-        priceCurrency: 'PKR',
-        offerCount: validPrices.length,
-        availability: data.outofstock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-        url: `${BASE_URL}${canonicalUrl}`,
-        seller: { '@type': 'Organization', name: 'Animal Wellness' },
-      },
+    ...(offersList.length > 0 && {
+      offers: offersList.length === 1 ? offersList[0] : offersList,
     }),
   }
 
