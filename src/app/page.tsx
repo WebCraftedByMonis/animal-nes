@@ -370,6 +370,16 @@ export default async function Home() {
           }
         }
       ]
+    },
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: ["PK", "AE"],
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 30,
+      returnMethod: "https://schema.org/ReturnByMail",
+      returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+      itemCondition: "https://schema.org/NewCondition",
+      url: `${getSiteUrl()}/return-policy`
     }
   };
 
