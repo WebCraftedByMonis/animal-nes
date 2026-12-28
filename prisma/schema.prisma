@@ -91,6 +91,9 @@ model Product {
   sku                String?   @db.VarChar(100)
   gtin               String?   @db.VarChar(20)
   mpn                String?   @db.VarChar(100)
+  canonicalProductId Int?
+  canonicalProduct   Product?  @relation("ProductCanonical", fields: [canonicalProductId], references: [id], onDelete: SetNull)
+  duplicates         Product[] @relation("ProductCanonical")
 
   @@index([companyId])
   @@index([partnerId])
@@ -99,6 +102,7 @@ model Product {
   @@index([isActive, category])
   @@index([approvalStatus])
   @@index([isActive, rankingScore])
+  @@index([canonicalProductId])
 }
 
 // Many-to-many "also appears under" categories for a product, additive to

@@ -147,7 +147,14 @@ export async function generateMetadata({
     // AddProductForm's "SEO & Schema" section / veiwProducts edit dialog.
     const metaDescription = data.metaDescription?.trim() || autoDescription
 
-    const canonicalUrl = `${BASE_URL}${toProductUrl(data)}`
+    let canonicalUrl = `${BASE_URL}${toProductUrl(data)}`
+    if (data.canonicalProductId) {
+      const canonical = await prisma.product.findUnique({
+        where: { id: data.canonicalProductId },
+        select: { id: true, productName: true, category: true, slug: true },
+      })
+      if (canonical) canonicalUrl = `${BASE_URL}${toProductUrl(canonical)}`
+    }
     const title = data.metaTitle?.trim()
       ? `${data.metaTitle.trim()} | Animal Wellness`
       : `${data.productName}${genericPart}${sizePart} — Price in Pakistan | Animal Wellness`
@@ -157,7 +164,8 @@ export async function generateMetadata({
       JUNK_CATEGORIES.has((data.category ?? '').toLowerCase().trim()) ||
       !data.description || data.description.length < 200 ||
       !data.image ||
-      !prices?.length
+      !prices?.length ||
+      !!data.canonicalProductId
 
     return {
       title,
