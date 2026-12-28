@@ -144,10 +144,10 @@ export default function Navbar() {
                           ["Livestock", "/products/category/livestock"],
                           ["Poultry", "/products/category/poultry"],
                           ["Pets", "/products/category/pets"],
-                          ["Birds", "/products/category/birds"],
+                          ["Aquarium Fish", "/products/category/aquarium-fish-food"],
+                          ["Veterinary", "/products/category/veterinary"],
+                          ["Birds", "/products/category/bird"],
                           ["Equine", "/products/category/equine"],
-                          ["Aquaculture", "/products/category/aquaculture"],
-                          ["Camel", "/products/category/camel"],
                         ].map(([label, href]) => (
                           <DropdownMenuItem key={label} asChild>
                             <Link href={href} className="w-full cursor-pointer">{label}</Link>
@@ -369,10 +369,10 @@ export default function Navbar() {
                           ["Livestock", "/products/category/livestock"],
                           ["Poultry", "/products/category/poultry"],
                           ["Pets", "/products/category/pets"],
-                          ["Birds", "/products/category/birds"],
+                          ["Aquarium Fish", "/products/category/aquarium-fish-food"],
+                          ["Veterinary", "/products/category/veterinary"],
+                          ["Birds", "/products/category/bird"],
                           ["Equine", "/products/category/equine"],
-                          ["Aquaculture", "/products/category/aquaculture"],
-                          ["Camel", "/products/category/camel"],
                         ].map(([label, href]) => (
                           <DrawerClose asChild key={label}>
                             <Link

@@ -105,10 +105,10 @@ export default function Footer() {
                 ["Livestock", "/products/category/livestock"],
                 ["Poultry", "/products/category/poultry"],
                 ["Pets", "/products/category/pets"],
-                ["Birds", "/products/category/birds"],
+                ["Aquarium Fish", "/products/category/aquarium-fish-food"],
+                ["Veterinary", "/products/category/veterinary"],
+                ["Birds", "/products/category/bird"],
                 ["Equine", "/products/category/equine"],
-                ["Aquaculture", "/products/category/aquaculture"],
-                ["Camel", "/products/category/camel"],
               ].map(([label, href]) => (
                 <li key={label}>
                   <Link href={href} className="text-muted-foreground-dark hover:text-background transition-colors">

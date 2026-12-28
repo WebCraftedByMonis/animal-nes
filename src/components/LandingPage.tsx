@@ -1072,23 +1072,23 @@ export default function LandingPage({ initialTestimonials, trendingProducts = []
 // ─── Static Data ───────────────────────────────────────────────────────────────
 
 const categories = [
-  { emoji: "🐄", label: "ڈیری جانور",    href: "/products/category/livestock" },
-  { emoji: "🐐", label: "بکری و بھیڑ",   href: "/products/category/sheep-and-goat" },
+  { emoji: "🐄", label: "مویشی",           href: "/products/category/livestock" },
   { emoji: "🐓", label: "پولٹری",         href: "/products/category/poultry" },
   { emoji: "🐕", label: "پالتو جانور",   href: "/products/category/pets" },
-  { emoji: "🐦", label: "پرندے",          href: "/products/category/birds" },
+  { emoji: "🐟", label: "ایکوریم",        href: "/products/category/aquarium-fish-food" },
+  { emoji: "💊", label: "ویٹرنری",        href: "/products/category/veterinary" },
+  { emoji: "🐦", label: "پرندے",          href: "/products/category/bird" },
   { emoji: "🐴", label: "گھوڑے",          href: "/products/category/equine" },
-  { emoji: "🐪", label: "اونٹ",           href: "/products/category/camel" },
 ]
 
 const categoriesUAE = [
-  { emoji: "🐄", label: "أبقار حلوب",     href: "/products/category/livestock" },
-  { emoji: "🐐", label: "ماعز وأغنام",    href: "/products/category/sheep-and-goat" },
+  { emoji: "🐄", label: "ماشية",           href: "/products/category/livestock" },
   { emoji: "🐓", label: "دواجن",           href: "/products/category/poultry" },
   { emoji: "🐕", label: "حيوانات أليفة",  href: "/products/category/pets" },
-  { emoji: "🐦", label: "طيور",            href: "/products/category/birds" },
+  { emoji: "🐟", label: "أسماك الزينة",   href: "/products/category/aquarium-fish-food" },
+  { emoji: "💊", label: "بيطري",           href: "/products/category/veterinary" },
+  { emoji: "🐦", label: "طيور",            href: "/products/category/bird" },
   { emoji: "🐴", label: "خيول",            href: "/products/category/equine" },
-  { emoji: "🐪", label: "إبل",             href: "/products/category/camel" },
 ]
 
 const whyChooseUs = [
