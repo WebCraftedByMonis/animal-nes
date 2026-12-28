@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Faculty',
   description: 'Connect with faculty members specializing in veterinary medical sciences and arts.',
   keywords: ['faculty', 'veterinary medical sciences', 'arts', 'education', 'academics'],
+  robots: { index: false, follow: true },
   alternates: {
     canonical: `${getSiteUrl()}/Faculty`,
   },

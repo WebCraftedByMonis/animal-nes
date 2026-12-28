@@ -7,10 +7,28 @@ import { getOrCreateVendorOrder, upsertVendorSaleEntry } from '@/lib/vendorLedge
 import { calculateOrderCommission } from '@/lib/affiliateLedger'
 import { trackEvent, getSessionIdFromRequest } from '@/lib/tracking'
 import nodemailer from 'nodemailer'
+import { getShippingCharge } from '@/lib/shipping'
 
 const AFFILIATE_ATTRIBUTION_COOKIE = 'aw_aff'
 
-async function sendOrderConfirmationEmail(to: string, name: string, orderId: string, total: number, paymentMethod: string, items: any[]) {
+interface CartItemInput {
+  quantity: number
+  product: { id: number; productName?: string | null; companyId?: number | null }
+  variant: { id: number; customerPrice?: number | null; packingVolume?: string | null }
+}
+
+interface AnimalCartItemInput {
+  quantity: number
+  animal: { id: number; specie?: string | null; breed?: string | null }
+}
+
+interface EmailItem {
+  name: string
+  quantity: number
+  price: number
+}
+
+async function sendOrderConfirmationEmail(to: string, name: string, orderId: string, total: number, paymentMethod: string, items: EmailItem[]) {
   try {
     const transporter = nodemailer.createTransport({
       service: 'gmail',
@@ -138,21 +156,18 @@ export async function POST(req: NextRequest) {
     address,
     shippingAddress,
     paymentMethod,
-    cart,
-    animalCart,
-    subtotal,
-    shippingCharges,
-    total,
     paymentScreenshotUrl,
     paymentScreenshotPublicId,
   } = body
+  const cart: CartItemInput[] = Array.isArray(body.cart) ? body.cart : []
+  const animalCart: AnimalCartItemInput[] = Array.isArray(body.animalCart) ? body.animalCart : []
 
   // [checkout-debug] Dump what actually arrived before touching it — this is
   // the fastest way to spot a malformed item (missing product/variant,
   // null customerPrice, etc.) that would otherwise blow up the loop below
   // with a generic 500 and no indication of which product caused it.
   console.error('[checkout-debug] incoming cart:', JSON.stringify(
-    (cart || []).map((item: any) => ({
+    cart.map(item => ({
       productId: item?.product?.id ?? 'MISSING_PRODUCT',
       productName: item?.product?.productName,
       variantId: item?.variant?.id ?? 'MISSING_VARIANT',
@@ -161,12 +176,12 @@ export async function POST(req: NextRequest) {
       quantity: item?.quantity,
     }))
   ))
-  console.error('[checkout-debug] incoming animalCart count:', (animalCart || []).length)
+  console.error('[checkout-debug] incoming animalCart count:', animalCart.length)
 
   // An unpriced variant (customerPrice null) coerces to 0 in the arithmetic
   // below rather than throwing — so without this check the order would
   // silently go through with that item charged at 0 instead of failing loudly.
-  const unpricedItem = (cart || []).find((item: any) => item?.variant?.customerPrice == null)
+  const unpricedItem = cart.find(item => item?.variant?.customerPrice == null)
   if (unpricedItem) {
     console.error('[checkout-debug] rejecting checkout — unpriced item:', JSON.stringify({
       productId: unpricedItem?.product?.id,
@@ -179,52 +194,82 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // ✅ Always use the fixed shipping charge from frontend (e.g., 350)
-    const validatedShippingCharge = shippingCharges
+    // --- SERVER-SIDE SHIPPING (computed after subtotal) ---
+    const countryKey = (typeof body.country === 'string' ? body.country.toLowerCase() : 'pakistan')
 
-    // ✅ Recalculate subtotal server-side with discounts applied
+    // --- SERVER-SIDE PRICE LOOKUP ---
+    const variantIds = cart.map(item => item?.variant?.id).filter(Boolean)
+    const productIds = cart.map(item => item?.product?.id).filter(Boolean)
+
+    const [dbVariants, dbProducts] = await Promise.all([
+      prisma.productVariant.findMany({
+        where: { id: { in: variantIds } },
+        select: { id: true, customerPrice: true, dealerPrice: true, companyPrice: true },
+      }),
+      prisma.product.findMany({
+        where: { id: { in: productIds } },
+        select: { id: true, companyId: true },
+      }),
+    ])
+
+    const variantMap = new Map(dbVariants.map(v => [v.id, v]))
+    const productMap = new Map(dbProducts.map(p => [p.id, p.companyId]))
+
     let calculatedSubtotal = 0
 
-    // Calculate product subtotal with discounts
     for (const item of cart) {
-      if (!item?.product || !item?.variant) {
-        console.error('[checkout-debug] cart item missing product/variant — this is the item that will crash checkout:', JSON.stringify(item))
+      if (!item?.product?.id || !item?.variant?.id) {
+        console.error('[checkout-debug] cart item missing product/variant:', JSON.stringify(item))
+        return NextResponse.json({ error: 'Invalid cart item.' }, { status: 400 })
       }
-      const originalPrice = item.variant.customerPrice
-      if (originalPrice == null) {
-        console.error(`[checkout-debug] product ${item?.product?.id} (${item?.product?.productName}) variant ${item?.variant?.id} has no customerPrice`)
+      const dbVariant = variantMap.get(item.variant.id)
+      if (!dbVariant || dbVariant.customerPrice == null) {
+        console.error(`[checkout-debug] variant ${item.variant.id} has no DB price`)
+        return NextResponse.json({
+          error: `"${item.product.productName || 'An item'}" doesn't have a price set. Please remove it and try again.`,
+        }, { status: 400 })
       }
-      const companyId = item.product.companyId
+      const originalPrice = dbVariant.customerPrice
+      const companyId = productMap.get(item.product.id) ?? undefined
       const discount = await getActiveDiscountForItem(item.product.id, item.variant.id, companyId)
       const finalPrice = discount ? calculateDiscountedPrice(originalPrice, discount.percentage) : originalPrice
       calculatedSubtotal += item.quantity * finalPrice
     }
 
-    // Add animal cart items (no discounts on animals)
-    calculatedSubtotal += animalCart.reduce((sum: number, item: any) => sum + (item.quantity * item.animal.totalPrice), 0)
-
-    // ✅ Recalculate total
-    const calculatedTotal = calculatedSubtotal + validatedShippingCharge
-
-    // ✅ Verify total matches (with float tolerance - allow 1 PKR difference for rounding)
-    if (Math.abs(calculatedTotal - total) > 1) {
-      return NextResponse.json({
-        error: 'Total mismatch. Please refresh and try again.'
-      }, { status: 400 })
+    // Animal cart — look up real price from DB too
+    const animalIds = animalCart.map(item => item?.animal?.id).filter(Boolean)
+    let animalPriceMap = new Map<number, { totalPrice: number; purchasePrice: number | null }>()
+    if (animalIds.length > 0) {
+      const dbAnimals = await prisma.sellAnimal.findMany({
+        where: { id: { in: animalIds } },
+        select: { id: true, totalPrice: true, purchasePrice: true },
+      })
+      animalPriceMap = new Map(dbAnimals.map(a => [a.id, { totalPrice: a.totalPrice, purchasePrice: a.purchasePrice }]))
+      for (const item of animalCart) {
+        const realPrice = animalPriceMap.get(item.animal.id)?.totalPrice ?? 0
+        calculatedSubtotal += item.quantity * realPrice
+      }
     }
 
-    // ✅ Prepare cart items with discounted prices
+    const validatedShippingCharge = getShippingCharge(countryKey, calculatedSubtotal)
+
+    const calculatedTotal = calculatedSubtotal + validatedShippingCharge
+
+    // Prepare cart items with DB-verified prices
     const cartItemsWithDiscounts = await Promise.all(
-      cart.map(async (item: any) => {
-        const originalPrice = item.variant.customerPrice
-        const companyId = item.product.companyId
+      cart.map(async (item) => {
+        const dbVariant = variantMap.get(item.variant.id)!
+        const originalPrice = dbVariant.customerPrice!
+        const companyId = productMap.get(item.product.id) ?? undefined
         const discount = await getActiveDiscountForItem(item.product.id, item.variant.id, companyId)
         const finalPrice = discount ? calculateDiscountedPrice(originalPrice, discount.percentage) : originalPrice
         return {
           ...item,
           originalPrice,
           finalPrice,
-          discountPercentage: discount ? discount.percentage : null
+          discountPercentage: discount ? discount.percentage : null,
+          dbDealerPrice: dbVariant.dealerPrice,
+          dbCompanyPrice: dbVariant.companyPrice,
         }
       })
     )
@@ -244,7 +289,7 @@ export async function POST(req: NextRequest) {
         ...(paymentScreenshotUrl ? { paymentScreenshotUrl, paymentScreenshotPublicId: paymentScreenshotPublicId || null } : {}),
         items: {
           create: [
-            ...cartItemsWithDiscounts.map((item: any) => {
+            ...cartItemsWithDiscounts.map((item) => {
               if (item.product) {
                 return {
                   product: { connect: { id: item.product.id } },
@@ -253,19 +298,22 @@ export async function POST(req: NextRequest) {
                   price: item.finalPrice, // Use discounted price
                   originalPrice: item.originalPrice, // Store original price
                   discountPercentage: item.discountPercentage, // Store discount percentage
-                  purchasedPrice: item.variant.dealerPrice || item.variant.companyPrice || null,
+                  purchasedPrice: item.dbDealerPrice || item.dbCompanyPrice || null,
                 }
               }
               throw new Error('Unknown item type in cart')
             }),
-            ...animalCart.map((item: any) => ({
-              animal: { connect: { id: item.animal.id } },
-              quantity: item.quantity,
-              price: item.animal.totalPrice,
-              originalPrice: item.animal.totalPrice, // Animals don't have discounts
-              discountPercentage: null,
-              purchasedPrice: item.animal.purchasePrice || null,
-            }))
+            ...animalCart.map((item) => {
+              const dbAnimal = animalPriceMap.get(item.animal.id)
+              return {
+                animal: { connect: { id: item.animal.id } },
+                quantity: item.quantity,
+                price: dbAnimal?.totalPrice ?? 0,
+                originalPrice: dbAnimal?.totalPrice ?? 0,
+                discountPercentage: null,
+                purchasedPrice: dbAnimal?.purchasePrice || null,
+              }
+            })
           ]
         }
       }
@@ -293,7 +341,7 @@ export async function POST(req: NextRequest) {
           const createdItem = createdOrder.items.find(i => i.productId === item.product.id && i.variantId === item.variant.id)
           if (createdItem) {
             const productAmount = item.quantity * item.finalPrice // Use discounted price
-            const purchasedPrice = item.variant.dealerPrice || item.variant.companyPrice || null
+            const purchasedPrice = item.dbDealerPrice || item.dbCompanyPrice || null
 
             await createProductSaleTransaction(
               order.id,
@@ -330,8 +378,9 @@ export async function POST(req: NextRequest) {
       for (const item of animalCart) {
         const createdItem = createdOrder.items.find(i => i.animalId === item.animal.id)
         if (createdItem) {
-          const animalAmount = item.quantity * item.animal.totalPrice
-          const purchasedPrice = item.animal.purchasePrice || null
+          const dbAnimal = animalPriceMap.get(item.animal.id)
+          const animalAmount = item.quantity * (dbAnimal?.totalPrice ?? 0)
+          const purchasedPrice = dbAnimal?.purchasePrice || null
 
           await createAnimalSaleTransaction(
             order.id,
@@ -370,7 +419,7 @@ export async function POST(req: NextRequest) {
         })
         if (click && click.affiliatePartner.status === 'APPROVED') {
           const commissionAmount = await calculateOrderCommission(
-            cartItemsWithDiscounts.map((item: any) => ({
+            cartItemsWithDiscounts.map((item) => ({
               product: item.product ? { id: item.product.id } : null,
               quantity: item.quantity,
               finalPrice: item.finalPrice,
@@ -408,18 +457,21 @@ export async function POST(req: NextRequest) {
     // Send order confirmation email (non-blocking)
     if (user?.email) {
       const emailItems = [
-        ...cartItemsWithDiscounts.map((item: any) => ({
+        ...cartItemsWithDiscounts.map((item) => ({
           name: `${item.product?.productName || 'Product'} — ${item.variant?.packingVolume || ''}`.trim(),
           quantity: item.quantity,
           price: item.finalPrice * item.quantity,
         })),
-        ...animalCart.map((item: any) => ({
-          name: `${item.animal?.specie || 'Animal'} — ${item.animal?.breed || ''}`.trim(),
-          quantity: item.quantity,
-          price: item.animal?.totalPrice * item.quantity,
-        })),
+        ...animalCart.map((item) => {
+          const dbAnimal = animalPriceMap.get(item.animal?.id)
+          return {
+            name: `${item.animal?.specie || 'Animal'} — ${item.animal?.breed || ''}`.trim(),
+            quantity: item.quantity,
+            price: (dbAnimal?.totalPrice ?? 0) * item.quantity,
+          }
+        }),
       ]
-      sendOrderConfirmationEmail(user.email, user.name || '', order.id, calculatedTotal, paymentMethod, emailItems)
+      sendOrderConfirmationEmail(user.email, user.name || '', String(order.id), calculatedTotal, paymentMethod, emailItems)
     }
 
     return NextResponse.json({
@@ -431,7 +483,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('[checkout-debug] Checkout error:', error instanceof Error ? error.stack : error)
     console.error('[checkout-debug] Checkout error occurred for cart:', JSON.stringify(
-      (cart || []).map((item: any) => ({ productId: item?.product?.id, variantId: item?.variant?.id }))
+      cart.map(item => ({ productId: item?.product?.id, variantId: item?.variant?.id }))
     ))
     return NextResponse.json({ error: 'Failed to process order' }, { status: 500 })
   }

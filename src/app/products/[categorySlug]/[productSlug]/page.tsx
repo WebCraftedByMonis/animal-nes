@@ -6,13 +6,19 @@ import ProductReviewSection from '@/components/ProductReviewSection'
 import RelatedProductsClient from '@/components/products/RelatedProductsClient'
 import { prisma } from '@/lib/prisma'
 import { BLOCKED_CATEGORIES, toSlug as toCategorySlug, getDisplayLabel } from '@/lib/category-utils'
-import { extractIdFromProductSlug, toCategorySlugForUrl, toProductUrl, toSlug } from '@/lib/slug-utils'
+import { extractIdFromProductSlug, toCategorySlugForUrl, toProductSlug, toProductUrl, toSlug } from '@/lib/slug-utils'
 import { getSiteUrl } from '@/lib/site-url'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 
 export const revalidate = 1800
 export const dynamicParams = true
 
 const BASE_URL = getSiteUrl()
+
+const JUNK_CATEGORIES = new Set([
+  'veterinary supplies online', 'null', 'shop', 'food', 'care', 'supplements', '',
+])
+const EXCLUDED_PRODUCT_IDS = new Set([9676, 10733, 9507, 381, 10464, 46028, 42051])
 
 const getProduct = cache(async (numId: number) => {
   const now = new Date()
@@ -98,10 +104,11 @@ const FAQ_ITEMS = [
 ]
 
 const SHIPPING_INFO = [
-  { label: 'Standard Delivery', value: '2–5 business days' },
-  { label: 'Express Delivery', value: '1–2 business days (major cities)' },
+  { label: 'Delivery', value: 'PKR 350 · FREE on orders over PKR 10,000' },
+  { label: 'Handling Time', value: '0–1 business day' },
+  { label: 'Transit Time', value: '3–5 business days' },
   { label: 'Cash on Delivery', value: 'Available nationwide' },
-  { label: 'Coverage', value: 'Pakistan only' },
+  { label: 'Coverage', value: 'Pakistan' },
 ]
 
 export async function generateMetadata({
@@ -145,9 +152,17 @@ export async function generateMetadata({
       ? `${data.metaTitle.trim()} | Animal Wellness`
       : `${data.productName}${genericPart}${sizePart} — Price in Pakistan | Animal Wellness`
 
+    const shouldNoindex =
+      EXCLUDED_PRODUCT_IDS.has(data.id) ||
+      JUNK_CATEGORIES.has((data.category ?? '').toLowerCase().trim()) ||
+      !data.description || data.description.length < 200 ||
+      !data.image ||
+      !prices?.length
+
     return {
       title,
       description: metaDescription,
+      ...(shouldNoindex ? { robots: { index: false, follow: true } } : {}),
       keywords: [
         data.productName, data.genericName, normalizedCat, data.subCategory,
         data.company?.companyName, `buy ${data.productName}`, `${data.genericName} price`,
@@ -196,9 +211,14 @@ export default async function ProductPage({
     return notFound()
   }
 
-  if (!data || !data.isActive) {
-    console.error(`[product-page-debug] 404 for product id ${numId} (slug "${productSlug}"): ${!data ? 'no such product' : `isActive=${data.isActive}, approvalStatus=${data.approvalStatus}, category="${data.category}"`}`)
+  if (!data) {
+    console.error(`[product-page-debug] 404 for product id ${numId} (slug "${productSlug}"): no such product`)
     return notFound()
+  }
+
+  if (!data.isActive) {
+    const hubSlug = toCategorySlugForUrl(data.category)
+    permanentRedirect(`/products/category/${hubSlug}`)
   }
 
   // Canonical enforcement: a product is reachable at /products/{any-real-
@@ -211,9 +231,9 @@ export default async function ProductPage({
   // treats identically to 301 for ranking/link-equity purposes) straight to
   // the correct URL instead of rendering.
   const correctCatSlug = toCategorySlugForUrl(data.category)
+  const correctProdSlug = toProductSlug(data.productName, data.id, data.slug)
   const canonicalUrl = toProductUrl(data)
-  const isCanonical = categorySlug === correctCatSlug
-  if (!isCanonical) {
+  if (categorySlug !== correctCatSlug || productSlug !== correctProdSlug) {
     permanentRedirect(canonicalUrl)
   }
 
@@ -259,7 +279,10 @@ export default async function ProductPage({
     : []
 
   const normalizedCategory = normalizeCategory(data.category)
-  const sections = parseDescriptionSections(data.description)
+  const isHtmlDescription = !!data.description && data.description.trimStart().startsWith('<')
+  const sections = isHtmlDescription
+    ? { overview: '', benefits: null, nutritional: null, suitableFor: null, usage: null } as ParsedSections
+    : parseDescriptionSections(data.description)
   // Per-product FAQs (admin-managed, see ProductFaq) take over from the
   // generic site-wide list once at least one is set.
   const effectiveFaqs = data.faqs.length > 0
@@ -269,15 +292,8 @@ export default async function ProductPage({
     ? reviews.reduce((s: number, r: { rating: number }) => s + r.rating, 0) / reviews.length
     : null
 
-  // Only real, positive prices count as an "offer" — Math.min/max over an
-  // empty array (e.g. every variant has a null/0 customerPrice) yields
-  // Infinity/-Infinity, which serializes as `null` in the JSON-LD and makes
-  // Google reject the whole Product as having no valid offers/review/
-  // aggregateRating (the "Either 'offers', 'review' or 'aggregateRating'
-  // should be specified" error in Search Console).
-  const validPrices: number[] = (data.variants ?? [])
-    .map((v: any) => v.customerPrice)
-    .filter((p: unknown): p is number => typeof p === 'number' && p > 0)
+  const validVariants = (data.variants ?? [])
+    .filter((v: any) => typeof v.customerPrice === 'number' && v.customerPrice > 0)
 
   const serializedReviews = reviews.map((r: any) => ({
     id: r.id,
@@ -287,12 +303,36 @@ export default async function ProductPage({
     user: { name: r.user.name as string | null, image: r.user.image as string | null },
   }))
 
+  function toCleanImageUrl(url: string): string {
+    const filename = url.split('/').pop() ?? ''
+    if (!filename.startsWith('wm-')) return url
+    const m = filename.match(/^wm-(product-\d+-[a-f0-9]+)_(png|jpe?g|webp)-/)
+    if (!m) return url
+    const base = url.substring(0, url.lastIndexOf('/') + 1)
+    return `${base}${m[1]}.${m[2]}`
+  }
+
+  const cleanImageUrl = data.image?.url ? toCleanImageUrl(data.image.url) : undefined
+  const availability = data.outofstock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'
+
+  const offersList = validVariants.map((v: any) => ({
+    '@type': 'Offer',
+    price: v.customerPrice,
+    priceCurrency: 'PKR',
+    availability,
+    itemCondition: 'https://schema.org/NewCondition',
+    url: `${BASE_URL}${canonicalUrl}`,
+    sku: String(v.id),
+    ...(v.packingVolume && { name: v.packingVolume }),
+    seller: { '@type': 'Organization', name: 'Animal Wellness' },
+  }))
+
   const productSchema = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
     name: data.productName,
     description: data.description || `${data.productName} - Quality veterinary product`,
-    ...(data.image?.url && { image: data.image.url }),
+    ...(cleanImageUrl && { image: cleanImageUrl }),
     brand: { '@type': 'Brand', name: data.schemaBrand?.trim() || data.company?.companyName || 'Animal Wellness' },
     manufacturer: { '@type': 'Organization', name: data.company?.companyName || 'Animal Wellness' },
     category: normalizedCategory,
@@ -315,18 +355,19 @@ export default async function ProductPage({
         datePublished: r.createdAt.split('T')[0],
       })),
     }),
-    ...(validPrices.length > 0 && {
-      offers: {
-        '@type': 'AggregateOffer',
-        lowPrice: Math.min(...validPrices),
-        highPrice: Math.max(...validPrices),
-        priceCurrency: 'PKR',
-        offerCount: validPrices.length,
-        availability: data.outofstock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-        url: `${BASE_URL}${canonicalUrl}`,
-        seller: { '@type': 'Organization', name: 'Animal Wellness' },
-      },
+    ...(offersList.length > 0 && {
+      offers: offersList.length === 1 ? offersList[0] : offersList,
     }),
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: ['PK', 'AE'],
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: 30,
+      returnMethod: 'https://schema.org/ReturnByMail',
+      returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+      itemCondition: 'https://schema.org/NewCondition',
+      url: `${BASE_URL}/return-policy`,
+    },
   }
 
   const faqPageSchema = {
@@ -423,7 +464,11 @@ export default async function ProductPage({
           {data.description && (
             <section aria-labelledby="overview-heading">
               <h2 id="overview-heading" className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Product Overview</h2>
-              <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed">{data.description}</div>
+              {isHtmlDescription ? (
+                <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.description) }} />
+              ) : (
+                <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed">{data.description}</div>
+              )}
             </section>
           )}
 
@@ -520,6 +565,11 @@ export default async function ProductPage({
                 </div>
               ))}
             </dl>
+            <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+              <Link href="/shipping-policy" className="text-emerald-600 dark:text-emerald-400 underline">Full shipping policy</Link>
+              {' · '}
+              <Link href="/contact" className="text-emerald-600 dark:text-emerald-400 underline">Contact us</Link>
+            </p>
           </section>
 
           <section aria-labelledby="faq-heading">

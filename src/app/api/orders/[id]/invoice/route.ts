@@ -106,7 +106,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     currentY -= 25;
 
     // Website
-    drawCenteredText('www.animalwellness.shop', currentY, 11, font, mediumGray);
+    drawCenteredText('animalwellness.shop', currentY, 11, font, mediumGray);
     currentY -= 35;
 
     // Decorative line
@@ -696,7 +696,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     // Contact info
     const contactItems = [
       { label: 'WhatsApp:', value: 'wa.me/923354145431' },
-      { label: 'Website:', value: 'www.animalwellness.shop' },
+      { label: 'Website:', value: 'animalwellness.shop' },
       { label: 'Email:', value: 'support@animalwellness.shop' },
     ];
 

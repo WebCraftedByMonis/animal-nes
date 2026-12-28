@@ -7,6 +7,7 @@ export const revalidate = 1800 // 30 minutes
 export const metadata: Metadata = {
   title: 'Job Applicants | View Veterinary & Animal Care Candidates',
   description: 'Browse qualified job applicants for veterinary and animal care positions. View candidate profiles, CVs, and contact information for veterinary jobs, livestock management, and animal healthcare roles.',
+  robots: { index: false, follow: true },
   keywords: [
     'job applicants',
     'veterinary candidates',

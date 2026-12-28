@@ -20,6 +20,7 @@ export const PRODUCT_SITEMAP_QUALITY_GATE = Prisma.sql`
   AND LOWER(TRIM(p.category)) NOT IN (
     'veterinary supplies online', 'null', 'shop', 'food', 'care', 'supplements', ''
   )
+  AND p.id NOT IN (9676, 10733, 9507, 381, 10464, 46028, 42051)
 `;
 
 export const dynamic = 'force-dynamic';
@@ -61,11 +62,6 @@ function getPartnerUrl(partnerType: string | null | undefined, id: number): stri
   if (!partnerType) return null;
   const g = PARTNER_TYPE_GROUPS as Record<string, readonly string[]>;
   if (g.veterinarian.includes(partnerType)) return `${BASE_URL}/Veternarians/${id}`;
-  if (g.sales.includes(partnerType)) return `${BASE_URL}/Sales/${id}`;
-  if (g.veterinary_assistant.includes(partnerType)) return `${BASE_URL}/VeterinaryAssistants/${id}`;
-  if (g.student.includes(partnerType)) return `${BASE_URL}/Students/${id}`;
-  if (g.faculty.includes(partnerType)) return `${BASE_URL}/Faculty/${id}`;
-  if (g.farmer.includes(partnerType)) return `${BASE_URL}/Farmers/${id}`;
   return null;
 }
 
@@ -77,7 +73,7 @@ function getPartnerUrl(partnerType: string | null | undefined, id: number): stri
 // thousand URLs, not tens of thousands.
 async function buildNonProductSitemap(): Promise<Entry[]> {
   const now = new Date();
-  const [partners, companies, news, vacancies, jobPosts, sellAnimals, dynamicForms, categories, brandRows] =
+  const [partners, companies, news, vacancies, jobPosts, sellAnimals, dynamicForms, categories, brandRows, subcategoryRows] =
     await Promise.all([
       prisma.partner.findMany({
         where: { partnerImage: { isNot: null } },
@@ -113,6 +109,17 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
         HAVING count >= 50
         ORDER BY count DESC
       `,
+      prisma.$queryRaw<{ subCategory: string }[]>`
+        SELECT subCategory, COUNT(*) as count
+        FROM Product
+        WHERE isActive = 1
+          AND subCategory IS NOT NULL
+          AND CHAR_LENGTH(TRIM(subCategory)) > 2
+          AND LOWER(TRIM(subCategory)) NOT IN ('null', 'n/a', 'other', 'general', 'uncategorized', '')
+        GROUP BY subCategory
+        HAVING count >= 3
+        ORDER BY count DESC
+      `,
     ]);
 
   // These are the pages the site is actually trying to rank on — they were
@@ -122,6 +129,11 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
   // avoid two divergent sitemap implementations going forward.
   const categoryPages: Entry[] = categories.map(c => ({
     url: `${BASE_URL}/products/category/${c.slug}`,
+    lastModified: now,
+  }));
+
+  const subcategoryPages: Entry[] = subcategoryRows.map(r => ({
+    url: `${BASE_URL}/products/category/${toSlug(r.subCategory)}`,
     lastModified: now,
   }));
 
@@ -141,16 +153,11 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
     { url: `${BASE_URL}/jobvacancy`, lastModified: now },
     { url: `${BASE_URL}/traditionaljobposts`, lastModified: now },
     { url: `${BASE_URL}/Veternarians`, lastModified: now },
-    { url: `${BASE_URL}/VeterinaryAssistants`, lastModified: now },
-    { url: `${BASE_URL}/Students`, lastModified: now },
-    { url: `${BASE_URL}/Sales`, lastModified: now },
     { url: `${BASE_URL}/Companies`, lastModified: now },
     { url: `${BASE_URL}/buy`, lastModified: now },
     { url: `${BASE_URL}/animal-news`, lastModified: now },
-    { url: `${BASE_URL}/Applicants`, lastModified: now },
-    { url: `${BASE_URL}/Faculty`, lastModified: now },
-    { url: `${BASE_URL}/Farmers`, lastModified: now },
-    { url: `${BASE_URL}/forms`, lastModified: now },
+    { url: `${BASE_URL}/shipping-policy`, lastModified: now },
+    { url: `${BASE_URL}/return-policy`, lastModified: now },
   ];
 
   const partnerPages = partners
@@ -194,6 +201,7 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
   return [
     ...staticPages,
     ...categoryPages,
+    ...subcategoryPages,
     ...brandPages,
     ...partnerPages,
     ...companyPages,
@@ -215,9 +223,9 @@ async function buildProductSitemap(pageNum: number): Promise<Entry[]> {
   const skip = (pageNum - 1) * PRODUCTS_PER_SITEMAP;
 
   const products = await prisma.$queryRaw<
-    { id: number; productName: string; category: string | null; updatedAt: Date }[]
+    { id: number; productName: string; slug: string | null; category: string | null; updatedAt: Date }[]
   >`
-    SELECT p.id, p.productName, p.category, p.updatedAt
+    SELECT p.id, p.productName, p.slug, p.category, p.updatedAt
     FROM Product p
     WHERE ${PRODUCT_SITEMAP_QUALITY_GATE}
     ORDER BY p.updatedAt DESC

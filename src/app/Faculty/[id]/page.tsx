@@ -97,6 +97,7 @@ export async function generateMetadata({
     return {
       title: ` ${data.partnerName} - Faculty `,
       description: description.substring(0, 160), // Keep under 160 chars for SEO
+      robots: { index: false, follow: true },
       openGraph: {
         title: ` ${data.partnerName} - Faculty`,
         description: `${qualifications || 'Faculty'} at Animal Wellness. ${location ? `Located in ${location}.` : ''} Connect with educators and academic professionals.`,

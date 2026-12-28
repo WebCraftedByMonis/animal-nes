@@ -31,6 +31,7 @@ model DeliveryCharge {
 model Product {
   id             Int             @id @default(autoincrement())
   productName    String          @db.Text
+  slug           String?         @db.VarChar(500)
   genericName    String?         @db.Text
   category       String?        @db.VarChar(500)
   subCategory    String?         @db.VarChar(500)

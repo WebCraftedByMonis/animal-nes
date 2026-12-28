@@ -62,6 +62,7 @@ export async function generateMetadata({
     return {
       title: ` ${data.partnerName} - Veterinary Assistant `,
       description: description.substring(0, 160), // Keep under 160 chars for SEO
+      robots: { index: false, follow: true },
       openGraph: {
         title: ` ${data.partnerName} - Veterinary Assistant`,
         description: `${qualifications || 'Veterinary Assistant'} at Animal Wellness. ${data.species ? `Specializes in ${data.species}.` : ''} ${location ? `Located in ${location}.` : ''} Contact for professional veterinary services.`,

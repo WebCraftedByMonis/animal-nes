@@ -485,7 +485,7 @@ export default function LandingPage({ initialTestimonials, trendingProducts = []
       <div className="bg-amber-400 text-amber-900 py-3 px-4">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 text-center">
           <span className="font-bold text-sm sm:text-base">
-            {isUAE ? "🔥 Free Delivery on Orders Above AED 300" : "🔥 Free Delivery on Orders Above Rs. 3000"}
+            {isUAE ? "🔥 Free Delivery on Orders Above AED 300" : "🔥 Free Delivery on Orders Above Rs. 10,000"}
           </span>
           <span className="hidden sm:block text-amber-700">|</span>
           <span className="font-bold text-sm sm:text-base">
@@ -1072,21 +1072,23 @@ export default function LandingPage({ initialTestimonials, trendingProducts = []
 // ─── Static Data ───────────────────────────────────────────────────────────────
 
 const categories = [
-  { emoji: "🐄", label: "ڈیری جانور",    href: "/products?category=Dairy+Animals" },
-  { emoji: "🐐", label: "بکری و بھیڑ",   href: "/products?category=Goats+%26+Sheep" },
-  { emoji: "🐓", label: "پولٹری",         href: "/products?category=Poultry" },
-  { emoji: "🐕", label: "پالتو جانور",   href: "/products?category=Pets" },
-  { emoji: "💊", label: "ادویات",         href: "/products?category=Veterinary" },
-  { emoji: "🧪", label: "سپلیمنٹس",      href: "/products?category=Supplements" },
+  { emoji: "🐄", label: "مویشی",           href: "/products/category/livestock" },
+  { emoji: "🐓", label: "پولٹری",         href: "/products/category/poultry" },
+  { emoji: "🐕", label: "پالتو جانور",   href: "/products/category/pets" },
+  { emoji: "🐟", label: "ایکوریم",        href: "/products/category/aquarium-fish-food" },
+  { emoji: "💊", label: "ویٹرنری",        href: "/products/category/veterinary" },
+  { emoji: "🐦", label: "پرندے",          href: "/products/category/bird" },
+  { emoji: "🐴", label: "گھوڑے",          href: "/products/category/equine" },
 ]
 
 const categoriesUAE = [
-  { emoji: "🐄", label: "أبقار حلوب",     href: "/products?category=Dairy+Animals" },
-  { emoji: "🐐", label: "ماعز وأغنام",    href: "/products?category=Goats+%26+Sheep" },
-  { emoji: "🐓", label: "دواجن",           href: "/products?category=Poultry" },
-  { emoji: "🐕", label: "حيوانات أليفة",  href: "/products?category=Pets" },
-  { emoji: "💊", label: "أدوية",           href: "/products?category=Veterinary" },
-  { emoji: "🧪", label: "مكملات غذائية",  href: "/products?category=Supplements" },
+  { emoji: "🐄", label: "ماشية",           href: "/products/category/livestock" },
+  { emoji: "🐓", label: "دواجن",           href: "/products/category/poultry" },
+  { emoji: "🐕", label: "حيوانات أليفة",  href: "/products/category/pets" },
+  { emoji: "🐟", label: "أسماك الزينة",   href: "/products/category/aquarium-fish-food" },
+  { emoji: "💊", label: "بيطري",           href: "/products/category/veterinary" },
+  { emoji: "🐦", label: "طيور",            href: "/products/category/bird" },
+  { emoji: "🐴", label: "خيول",            href: "/products/category/equine" },
 ]
 
 const whyChooseUs = [

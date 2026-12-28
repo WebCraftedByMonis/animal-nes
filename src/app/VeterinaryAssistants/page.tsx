@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Veterinary Assistants',
   description: 'Find experienced veterinary assistants specialized in extension services, deworming, vaccination, and artificial insemination.',
   keywords: ['veterinary assistants', 'extension services', 'deworming', 'vaccination', 'artificial insemination', 'animal care'],
+  robots: { index: false, follow: true },
   alternates: {
     canonical: `${getSiteUrl()}/VeterinaryAssistants`,
   },

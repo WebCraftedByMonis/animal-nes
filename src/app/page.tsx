@@ -294,6 +294,92 @@ export default async function Home() {
     serviceArea: {
       "@type": "Country",
       name: "Pakistan"
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Animal Wellness Products",
+      itemListElement: {
+        "@type": "OfferCatalog",
+        name: "Veterinary Products"
+      }
+    },
+    hasShippingService: {
+      "@type": "ShippingService",
+      name: "Standard Delivery — Pakistan",
+      handlingTime: {
+        "@type": "ServicePeriod",
+        duration: {
+          "@type": "QuantitativeValue",
+          minValue: 0,
+          maxValue: 1,
+          unitCode: "DAY"
+        }
+      },
+      shippingConditions: [
+        {
+          "@type": "ShippingConditions",
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "PK"
+          },
+          orderValue: {
+            "@type": "MonetaryAmount",
+            minValue: 0,
+            maxValue: 9999.99,
+            currency: "PKR"
+          },
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: 350,
+            currency: "PKR"
+          },
+          transitTime: {
+            "@type": "ServicePeriod",
+            duration: {
+              "@type": "QuantitativeValue",
+              minValue: 3,
+              maxValue: 5,
+              unitCode: "DAY"
+            }
+          }
+        },
+        {
+          "@type": "ShippingConditions",
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "PK"
+          },
+          orderValue: {
+            "@type": "MonetaryAmount",
+            minValue: 10000,
+            currency: "PKR"
+          },
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: 0,
+            currency: "PKR"
+          },
+          transitTime: {
+            "@type": "ServicePeriod",
+            duration: {
+              "@type": "QuantitativeValue",
+              minValue: 3,
+              maxValue: 5,
+              unitCode: "DAY"
+            }
+          }
+        }
+      ]
+    },
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: ["PK", "AE"],
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 30,
+      returnMethod: "https://schema.org/ReturnByMail",
+      returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+      itemCondition: "https://schema.org/NewCondition",
+      url: `${getSiteUrl()}/return-policy`
     }
   };
 

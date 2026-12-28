@@ -57,6 +57,7 @@ export async function generateMetadata({
     return {
       title: `${data.partnerName}${data.shopName ? ` - ${data.shopName}` : ''} `,
       description: description.substring(0, 160), // Keep under 160 chars for SEO
+      robots: { index: false, follow: true },
       openGraph: {
         title: `${data.partnerName} - Sales & Marketing Partner`,
         description: `${data.shopName ? `Visit ${data.shopName} - ` : ''}Official Animal Wellness partner${location ? ` in ${location}` : ''}. ${productCount > 0 ? `${productCount} quality products available.` : 'Quality animal health products available.'} Contact us for best prices and service.`,

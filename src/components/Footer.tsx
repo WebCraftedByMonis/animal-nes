@@ -99,6 +99,27 @@ export default function Footer() {
           </div>
           
           <div>
+            <h4 className="font-semibold text-lg mb-4">Categories</h4>
+            <ul className="space-y-2">
+              {[
+                ["Livestock", "/products/category/livestock"],
+                ["Poultry", "/products/category/poultry"],
+                ["Pets", "/products/category/pets"],
+                ["Aquarium Fish", "/products/category/aquarium-fish-food"],
+                ["Veterinary", "/products/category/veterinary"],
+                ["Birds", "/products/category/bird"],
+                ["Equine", "/products/category/equine"],
+              ].map(([label, href]) => (
+                <li key={label}>
+                  <Link href={href} className="text-muted-foreground-dark hover:text-background transition-colors">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
             <h4 className="font-semibold text-lg mb-2">Company</h4>
             <ul className="space-y-2 mb-6">
               <li>
@@ -106,8 +127,24 @@ export default function Footer() {
                   Contact
                 </Link>
               </li>
+              <li>
+                <Link href="/shipping-policy" className="text-muted-foreground-dark hover:text-background transition-colors">
+                  Shipping Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/return-policy" className="text-muted-foreground-dark hover:text-background transition-colors">
+                  Return Policy
+                </Link>
+              </li>
               <li className="text-muted-foreground-dark text-sm">
-                Address: 67-K Block, Commercial Market, DHA Phase-1, Lahore
+                67-K Block, Commercial Market, DHA Phase-1, Lahore
+              </li>
+              <li className="text-muted-foreground-dark text-sm">
+                animalwellnessshop@gmail.com
+              </li>
+              <li className="text-muted-foreground-dark text-sm">
+                WhatsApp: 0335-4145431 · Phone: 0333-4145431
               </li>
             </ul>
 
@@ -161,14 +198,16 @@ export default function Footer() {
             <p className="text-muted-foreground-dark text-sm">
               © {new Date().getFullYear()} AnimalWellness. All rights reserved.
             </p>
-            <div className="flex gap-6">
+            <div className="flex flex-wrap gap-6">
               <Link href="/Privacy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
                 Privacy Policy
               </Link>
-              <Link href="/" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
-                Terms of Service
+              <Link href="/shipping-policy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
+                Shipping Policy
               </Link>
-            
+              <Link href="/return-policy" className="text-muted-foreground-dark hover:text-background text-sm transition-colors">
+                Return Policy
+              </Link>
             </div>
           </div>
         </div>

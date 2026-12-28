@@ -109,7 +109,6 @@ export default function Navbar() {
               <NavigationMenu>
                 <NavigationMenuList className="gap-0.5">
                   {[
-                    ["Shop", "/products"],
                     ["Shop by Animal", "/animals"],
                     ["Master Trainings", "/forms"],
                     ["Find Doctor", "/findDoctor"],
@@ -126,6 +125,37 @@ export default function Navbar() {
                       </NavigationMenuLink>
                     </NavigationMenuItem>
                   ))}
+                  {/* Shop Categories Dropdown */}
+                  <NavigationMenuItem>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className={cn(
+                        navigationMenuTriggerStyle(),
+                        "text-xs font-medium bg-transparent hover:bg-transparent hover:text-green-500 px-2 py-1.5 flex items-center gap-1"
+                      )}>
+                        Shop
+                        <ChevronDown className="h-3 w-3" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuItem asChild>
+                          <Link href="/products" className="w-full cursor-pointer font-medium">All Products</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {[
+                          ["Livestock", "/products/category/livestock"],
+                          ["Poultry", "/products/category/poultry"],
+                          ["Pets", "/products/category/pets"],
+                          ["Aquarium Fish", "/products/category/aquarium-fish-food"],
+                          ["Veterinary", "/products/category/veterinary"],
+                          ["Birds", "/products/category/bird"],
+                          ["Equine", "/products/category/equine"],
+                        ].map(([label, href]) => (
+                          <DropdownMenuItem key={label} asChild>
+                            <Link href={href} className="w-full cursor-pointer">{label}</Link>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </NavigationMenuItem>
                   {/* Wellness-News Dropdown */}
                   <NavigationMenuItem>
                     <DropdownMenu>
@@ -317,7 +347,6 @@ export default function Navbar() {
                     {/* Mobile Navigation Links */}
                     <div className="space-y-1 border-t pt-3">
                       {[
-                        ["Shop", "/products"],
                         ["Shop by Animal", "/animals"],
                         ["Master Trainings", "/forms"],
                         ["Find Doctor", "/findDoctor"],
@@ -331,6 +360,30 @@ export default function Navbar() {
                           </Link>
                         </DrawerClose>
                       ))}
+
+                      {/* Shop Categories (mobile) */}
+                      <div className="pt-2">
+                        <p className="px-3 py-1 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Shop</p>
+                        {[
+                          ["All Products", "/products"],
+                          ["Livestock", "/products/category/livestock"],
+                          ["Poultry", "/products/category/poultry"],
+                          ["Pets", "/products/category/pets"],
+                          ["Aquarium Fish", "/products/category/aquarium-fish-food"],
+                          ["Veterinary", "/products/category/veterinary"],
+                          ["Birds", "/products/category/bird"],
+                          ["Equine", "/products/category/equine"],
+                        ].map(([label, href]) => (
+                          <DrawerClose asChild key={label}>
+                            <Link
+                              href={href}
+                              className="flex items-center px-3 py-2.5 text-sm font-medium rounded-md hover:bg-green-500/10 hover:text-green-600 transition-colors"
+                            >
+                              {label}
+                            </Link>
+                          </DrawerClose>
+                        ))}
+                      </div>
 
                       {/* Wellness-News Dropdown (mobile) */}
                       <div className="pt-2">

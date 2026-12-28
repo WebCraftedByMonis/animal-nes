@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { poppins } from "./fonts";
+import { poppins, notoNastaliqUrdu } from "./fonts";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Navbar from "@/components/Navbar";
@@ -35,11 +35,7 @@ export const metadata: Metadata = {
   creator: "Animal Wellness",
   publisher: "Animal Wellness",
   robots: {
-    index: true,
-    follow: true,
     googleBot: {
-      index: true,
-      follow: true,
       "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -111,7 +107,7 @@ export default function RootLayout({
           gtag('config', 'G-JGDZM2JJ59');
         `}
       </Script>
-      <body className={poppins.className}>
+      <body className={`${poppins.className} ${notoNastaliqUrdu.variable}`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
