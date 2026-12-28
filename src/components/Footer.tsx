@@ -99,6 +99,27 @@ export default function Footer() {
           </div>
           
           <div>
+            <h4 className="font-semibold text-lg mb-4">Categories</h4>
+            <ul className="space-y-2">
+              {[
+                ["Livestock", "/products/category/livestock"],
+                ["Poultry", "/products/category/poultry"],
+                ["Pets", "/products/category/pets"],
+                ["Birds", "/products/category/birds"],
+                ["Equine", "/products/category/equine"],
+                ["Aquaculture", "/products/category/aquaculture"],
+                ["Camel", "/products/category/camel"],
+              ].map(([label, href]) => (
+                <li key={label}>
+                  <Link href={href} className="text-muted-foreground-dark hover:text-background transition-colors">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
             <h4 className="font-semibold text-lg mb-2">Company</h4>
             <ul className="space-y-2 mb-6">
               <li>

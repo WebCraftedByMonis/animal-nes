@@ -1072,21 +1072,23 @@ export default function LandingPage({ initialTestimonials, trendingProducts = []
 // ─── Static Data ───────────────────────────────────────────────────────────────
 
 const categories = [
-  { emoji: "🐄", label: "ڈیری جانور",    href: "/products?category=Dairy+Animals" },
-  { emoji: "🐐", label: "بکری و بھیڑ",   href: "/products?category=Goats+%26+Sheep" },
-  { emoji: "🐓", label: "پولٹری",         href: "/products?category=Poultry" },
-  { emoji: "🐕", label: "پالتو جانور",   href: "/products?category=Pets" },
-  { emoji: "💊", label: "ادویات",         href: "/products?category=Veterinary" },
-  { emoji: "🧪", label: "سپلیمنٹس",      href: "/products?category=Supplements" },
+  { emoji: "🐄", label: "ڈیری جانور",    href: "/products/category/livestock" },
+  { emoji: "🐐", label: "بکری و بھیڑ",   href: "/products/category/sheep-and-goat" },
+  { emoji: "🐓", label: "پولٹری",         href: "/products/category/poultry" },
+  { emoji: "🐕", label: "پالتو جانور",   href: "/products/category/pets" },
+  { emoji: "🐦", label: "پرندے",          href: "/products/category/birds" },
+  { emoji: "🐴", label: "گھوڑے",          href: "/products/category/equine" },
+  { emoji: "🐪", label: "اونٹ",           href: "/products/category/camel" },
 ]
 
 const categoriesUAE = [
-  { emoji: "🐄", label: "أبقار حلوب",     href: "/products?category=Dairy+Animals" },
-  { emoji: "🐐", label: "ماعز وأغنام",    href: "/products?category=Goats+%26+Sheep" },
-  { emoji: "🐓", label: "دواجن",           href: "/products?category=Poultry" },
-  { emoji: "🐕", label: "حيوانات أليفة",  href: "/products?category=Pets" },
-  { emoji: "💊", label: "أدوية",           href: "/products?category=Veterinary" },
-  { emoji: "🧪", label: "مكملات غذائية",  href: "/products?category=Supplements" },
+  { emoji: "🐄", label: "أبقار حلوب",     href: "/products/category/livestock" },
+  { emoji: "🐐", label: "ماعز وأغنام",    href: "/products/category/sheep-and-goat" },
+  { emoji: "🐓", label: "دواجن",           href: "/products/category/poultry" },
+  { emoji: "🐕", label: "حيوانات أليفة",  href: "/products/category/pets" },
+  { emoji: "🐦", label: "طيور",            href: "/products/category/birds" },
+  { emoji: "🐴", label: "خيول",            href: "/products/category/equine" },
+  { emoji: "🐪", label: "إبل",             href: "/products/category/camel" },
 ]
 
 const whyChooseUs = [
