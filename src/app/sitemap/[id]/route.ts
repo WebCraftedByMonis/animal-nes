@@ -28,16 +28,6 @@ export const dynamic = 'force-dynamic';
 
 const BASE_URL = getSiteUrl();
 export const PRODUCTS_PER_SITEMAP = 5000;
-// Deliberately NOT "every active product" (was ~50-70K with zero quality
-// gating). This site is mid-recovery from a June 2026 ranking demotion
-// traced to thin/duplicate content across the huge catalog, and the agreed
-// strategy is to stop re-inviting Google to crawl+judge pages that haven't
-// been through the AI description/category rewrite yet (bulk-descriptions.js)
-// — see buildProductSitemap(). 10,000 is a queue, not a hard ceiling on
-// what's indexable: sorted newest-updated-first, so every product the
-// rewrite job touches rises to the top and ages back out as fresher ones
-// take its place.
-export const MAX_PRODUCT_URLS = 10000;
 
 type Entry = {
   url: string;
@@ -214,13 +204,12 @@ async function buildNonProductSitemap(): Promise<Entry[]> {
   ];
 }
 
-// Quality-gated (PRODUCT_SITEMAP_QUALITY_GATE above), newest-updated-first,
-// capped at MAX_PRODUCT_URLS — doubles as a "please recrawl what I just
-// improved" queue for the nightly bulk-descriptions.js rewrite job, not a
-// demand that Google index the whole catalog at once.
+const CATEGORY_PRIORITY = [
+  'livestock', 'poultry', 'veterinary', 'equine',
+  'bird', 'aquarium fish food', 'pets',
+];
+
 async function buildProductSitemap(pageNum: number): Promise<Entry[]> {
-  if ((pageNum - 1) * PRODUCTS_PER_SITEMAP >= MAX_PRODUCT_URLS) return [];
-  const take = Math.min(PRODUCTS_PER_SITEMAP, MAX_PRODUCT_URLS - (pageNum - 1) * PRODUCTS_PER_SITEMAP);
   const skip = (pageNum - 1) * PRODUCTS_PER_SITEMAP;
 
   const products = await prisma.$queryRaw<
@@ -229,8 +218,11 @@ async function buildProductSitemap(pageNum: number): Promise<Entry[]> {
     SELECT p.id, p.productName, p.slug, p.category, p.updatedAt
     FROM Product p
     WHERE ${PRODUCT_SITEMAP_QUALITY_GATE}
-    ORDER BY p.updatedAt DESC
-    LIMIT ${take} OFFSET ${skip}
+    ORDER BY
+      FIELD(LOWER(TRIM(p.category)), ${Prisma.join(CATEGORY_PRIORITY)}) = 0,
+      FIELD(LOWER(TRIM(p.category)), ${Prisma.join(CATEGORY_PRIORITY)}),
+      p.updatedAt DESC
+    LIMIT ${PRODUCTS_PER_SITEMAP} OFFSET ${skip}
   `;
 
   return products.map(p => ({

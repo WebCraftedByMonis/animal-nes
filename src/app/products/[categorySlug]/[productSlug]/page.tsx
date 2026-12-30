@@ -164,8 +164,7 @@ export async function generateMetadata({
       JUNK_CATEGORIES.has((data.category ?? '').toLowerCase().trim()) ||
       !data.description || data.description.length < 200 ||
       !data.image ||
-      !prices?.length ||
-      !!data.canonicalProductId
+      !prices?.length
 
     return {
       title,
