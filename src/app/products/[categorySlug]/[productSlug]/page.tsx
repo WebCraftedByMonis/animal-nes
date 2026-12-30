@@ -131,11 +131,14 @@ export async function generateMetadata({
     const size = data.variants?.[0]?.packingVolume ?? null
     const normalizedCat = normalizeCategory(data.category)
 
-    const SKIP_GENERIC = new Set(['veterinary', 'null', '', 'n/a', 'general'])
-    const genericPart =
-      data.genericName && !SKIP_GENERIC.has(data.genericName.trim().toLowerCase())
-        ? ` (${data.genericName})`
-        : ''
+    const SKIP_COMPOSITION = new Set(['veterinary', 'miscellaneous', 'null', '', 'n/a', 'general'])
+    const rawGeneric = (data.genericName ?? '').trim()
+    const isSkipped = !rawGeneric || SKIP_COMPOSITION.has(rawGeneric.toLowerCase())
+    const hasDigit = /\d/.test(rawGeneric)
+    const compositionDisplay = isSkipped ? null : hasDigit ? rawGeneric : 'see pack label'
+    const genericPart = compositionDisplay && compositionDisplay !== 'see pack label'
+      ? ` (${compositionDisplay})`
+      : ''
     const sizePart = size ? ` ${size}` : ''
     const priceStr = price ? ` — PKR ${price.toLocaleString()}` : ''
     const rawDesc: string | null = data.description
@@ -172,8 +175,10 @@ export async function generateMetadata({
       description: metaDescription,
       ...(shouldNoindex ? { robots: { index: false, follow: true } } : {}),
       keywords: [
-        data.productName, data.genericName, normalizedCat, data.subCategory,
-        data.company?.companyName, `buy ${data.productName}`, `${data.genericName} price`,
+        data.productName, compositionDisplay && compositionDisplay !== 'see pack label' ? compositionDisplay : null,
+        normalizedCat, data.subCategory,
+        data.company?.companyName, `buy ${data.productName}`,
+        compositionDisplay && compositionDisplay !== 'see pack label' ? `${compositionDisplay} price` : null,
         'veterinary products', 'animal wellness', 'pet care products Pakistan',
       ].filter(Boolean),
       openGraph: {

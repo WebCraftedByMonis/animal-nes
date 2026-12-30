@@ -202,7 +202,12 @@ export default function ProductClient({ product, overview }: { product: ProductD
               <WishlistButton productId={product.id} />
               <ShareButton
                 title={product.productName}
-                text={product.genericName ? `${product.productName} - ${product.genericName}` : product.productName}
+                text={(() => {
+                  const raw = (product.genericName ?? '').trim()
+                  const skip = new Set(['veterinary', 'miscellaneous', 'null', '', 'n/a', 'general'])
+                  if (!raw || skip.has(raw.toLowerCase()) || !/\d/.test(raw)) return product.productName
+                  return `${product.productName} - ${raw}`
+                })()}
                 productId={product.id}
               />
             </>
@@ -237,11 +242,17 @@ export default function ProductClient({ product, overview }: { product: ProductD
             </p>
           )}
 
-          {product.genericName && (
-            <p className="text-gray-600 dark:text-gray-400">
-              Generic: {product.genericName}
-            </p>
-          )}
+          {(() => {
+            const raw = (product.genericName ?? '').trim()
+            const skip = new Set(['veterinary', 'miscellaneous', 'null', '', 'n/a', 'general'])
+            if (!raw || skip.has(raw.toLowerCase())) return null
+            const label = /\d/.test(raw) ? raw : 'see pack label'
+            return (
+              <p className="text-gray-600 dark:text-gray-400">
+                Composition: {label}
+              </p>
+            )
+          })()}
 
           {/* Price */}
           {selectedVariant && (

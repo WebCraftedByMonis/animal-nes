@@ -163,7 +163,12 @@ export default async function AllProductsPage() {
                 <li key={p.id}>
                   <Link href={toProductUrl(p)}>
                     {p.productName}
-                    {p.genericName ? ` (${p.genericName})` : ''}
+                    {(() => {
+                      const raw = (p.genericName ?? '').trim()
+                      const skip = new Set(['veterinary', 'miscellaneous', 'null', '', 'n/a', 'general'])
+                      if (!raw || skip.has(raw.toLowerCase()) || !/\d/.test(raw)) return ''
+                      return ` (${raw})`
+                    })()}
                     {p.category ? ` — ${p.category}` : ''}
                   </Link>
                 </li>

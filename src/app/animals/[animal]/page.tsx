@@ -162,9 +162,12 @@ export default async function AnimalPage({
                     <p className="text-xs text-green-600 dark:text-green-400 mb-1">{p.category}</p>
                     <p className="text-sm font-medium text-gray-800 dark:text-gray-200 line-clamp-2">
                       {p.productName}
-                      {p.genericName && p.genericName !== 'Veterinary' && p.genericName !== 'NULL'
-                        ? ` (${p.genericName})`
-                        : ''}
+                      {(() => {
+                        const raw = (p.genericName ?? '').trim()
+                        const skip = new Set(['veterinary', 'miscellaneous', 'null', '', 'n/a', 'general'])
+                        if (!raw || skip.has(raw.toLowerCase()) || !/\d/.test(raw)) return ''
+                        return ` (${raw})`
+                      })()}
                     </p>
                     {price != null ? (
                       <p className="text-sm font-semibold text-green-600 mt-1">PKR {price.toLocaleString()}</p>

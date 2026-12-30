@@ -1105,9 +1105,13 @@ export default function ProductsClient() {
                     {/* Card body */}
                     <div className="p-4 flex flex-col flex-1 gap-2">
                       <h3 className="font-bold text-sm md:text-base line-clamp-2">{product.productName}</h3>
-                      {product.genericName && (
-                        <p className="text-xs text-muted-foreground line-clamp-1">{product.genericName}</p>
-                      )}
+                      {(() => {
+                        const raw = (product.genericName ?? '').trim()
+                        const skip = new Set(['veterinary', 'miscellaneous', 'null', '', 'n/a', 'general'])
+                        if (!raw || skip.has(raw.toLowerCase())) return null
+                        const label = /\d/.test(raw) ? raw : 'see pack label'
+                        return <p className="text-xs text-muted-foreground line-clamp-1">{label}</p>
+                      })()}
 
                       {/* Single variant (cheapest) with discount */}
                       {v && v.customerPrice && v.customerPrice > 10 ? (
