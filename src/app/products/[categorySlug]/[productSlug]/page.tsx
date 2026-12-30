@@ -159,12 +159,13 @@ export async function generateMetadata({
       ? `${data.metaTitle.trim()} | Animal Wellness`
       : `${data.productName}${genericPart}${sizePart} — Price in Pakistan | Animal Wellness`
 
-    const shouldNoindex =
+    const shouldNoindex = !data.canonicalProductId && (
       EXCLUDED_PRODUCT_IDS.has(data.id) ||
       JUNK_CATEGORIES.has((data.category ?? '').toLowerCase().trim()) ||
       !data.description || data.description.length < 200 ||
       !data.image ||
       !prices?.length
+    )
 
     return {
       title,
