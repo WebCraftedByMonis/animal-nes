@@ -23,6 +23,7 @@ export async function GET(
     const now = new Date()
     const product = await prisma.product.findUnique({
       where: { id: productId },
+      omit: { draftDescription: true, previousDescription: true },
       include: {
         image: true,
         pdf: true,

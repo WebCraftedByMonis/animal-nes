@@ -24,6 +24,7 @@ const getProduct = cache(async (numId: number) => {
   const now = new Date()
   const product = await prisma.product.findUnique({
     where: { id: numId },
+    omit: { draftDescription: true, previousDescription: true },
     include: {
       image: true,
       pdf: true,

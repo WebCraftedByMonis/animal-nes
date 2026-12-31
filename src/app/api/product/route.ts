@@ -617,6 +617,7 @@ export async function GET(req: NextRequest) {
       categories: true,
       faqs: { orderBy: { order: 'asc' as const } },
     }
+    const draftOmit = { draftDescription: true, previousDescription: true } as const
 
     let items: any[]
     let total: number
@@ -649,7 +650,7 @@ export async function GET(req: NextRequest) {
       const orderIndex = new Map(pageIds.map((id, i) => [id, i]))
 
       const pageItems = pageIds.length
-        ? await prisma.product.findMany({ where: { id: { in: pageIds } }, include: fullInclude })
+        ? await prisma.product.findMany({ where: { id: { in: pageIds } }, omit: draftOmit, include: fullInclude })
         : []
 
       // findMany with `id: { in }` doesn't preserve input order — restore
@@ -658,7 +659,7 @@ export async function GET(req: NextRequest) {
       total = candidateTotal
     } else {
       ;[items, total] = await Promise.all([
-        prisma.product.findMany({ where, orderBy, skip, take: limit, include: fullInclude }),
+        prisma.product.findMany({ where, orderBy, skip, take: limit, omit: draftOmit, include: fullInclude }),
         prisma.product.count({ where }),
       ])
     }

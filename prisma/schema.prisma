@@ -88,7 +88,9 @@ model Product {
   focusKeyword       String?   @db.VarChar(255)
   // Overrides the Product JSON-LD `brand` (falls back to the linked Company's name).
   schemaBrand        String?   @db.VarChar(255)
-  sku                String?   @db.VarChar(100)
+  draftDescription      String?   @db.Text
+  previousDescription   String?   @db.Text
+  sku                   String?   @db.VarChar(100)
   gtin               String?   @db.VarChar(20)
   mpn                String?   @db.VarChar(100)
   canonicalProductId Int?

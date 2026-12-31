@@ -73,6 +73,7 @@ export async function GET(req: NextRequest) {
     const [products, total] = await Promise.all([
       prisma.product.findMany({
         where,
+        omit: { draftDescription: true, previousDescription: true },
         include: {
           image: true,
           company: { select: { id: true, companyName: true } },

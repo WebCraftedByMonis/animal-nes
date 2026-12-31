@@ -1,5 +1,5 @@
 const ALLOWED_TAGS = new Set([
-  'p', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i',
+  'p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i',
   'br', 'a', 'div', 'span', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
 ])
 

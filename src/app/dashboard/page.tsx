@@ -65,6 +65,14 @@ export default async function DashboardPage() {
               <h2 className="text-xl font-semibold text-orange-900">AI Descriptions</h2>
               <p className="text-orange-700 mt-2">Improve thin product descriptions with Grok AI</p>
             </Link>
+
+            <Link
+              href="/dashboard/draft-reviews"
+              className="block p-6 bg-teal-50 rounded-lg hover:bg-teal-100 transition"
+            >
+              <h2 className="text-xl font-semibold text-teal-900">Draft Reviews</h2>
+              <p className="text-teal-700 mt-2">Review, edit and approve assembled product descriptions</p>
+            </Link>
           </div>
 
           <div className="mt-8 flex space-x-4">
