@@ -103,11 +103,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
     // Company Name
     drawCenteredText('Animal Wellness Shop', currentY, 22, boldFont, primaryColor);
-    currentY -= 25;
+    currentY -= 18;
 
-    // Website
-    drawCenteredText('animalwellness.shop', currentY, 11, font, mediumGray);
-    currentY -= 35;
+    // Address
+    drawCenteredText('67-K Block, Commercial Market, DHA Phase-1, Lahore', currentY, 9, font, darkGray);
+    currentY -= 14;
+
+    // Contact line
+    drawCenteredText('WhatsApp 0335-4145431  ·  Phone 0333-4145431  ·  animalwellness.shop', currentY, 9, font, mediumGray);
+    currentY -= 30;
 
     // Decorative line
     page.drawLine({
@@ -225,6 +229,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   });
 
   currentY -= 18;
+
+  // Customer phone
+  const customerPhone = (order.user as any)?.PhoneNumber || order.shippingAddress || '';
+  if (customerPhone) {
+    page.drawText(sanitize(`Phone: ${customerPhone}`), {
+      x: leftColX,
+      y: currentY,
+      size: 10,
+      font,
+      color: darkGray,
+    });
+    currentY -= 18;
+  }
 
   // Payment method with support for up to 5 lines
   let paymentMethod = sanitize(order.paymentMethod);
@@ -427,15 +444,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const discountColor = rgb(0.8, 0.2, 0.2); // Red for discount
 
   order.items.forEach((item, index) => {
-    checkNewPage(30);
+    checkNewPage(50);
 
-    // Draw row background for even rows - Full width
+    // Draw row background for even rows - Full width (height adapts to wrapped text)
     if (index % 2 === 0) {
       page.drawRectangle({
         x: 0,
-        y: currentY - 15,
+        y: currentY - rowHeight + 5,
         width: pageWidth,
-        height: 20,
+        height: rowHeight,
         color: veryLightGray,
       });
     }
@@ -455,6 +472,23 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       totalSavings += (originalPrice - itemPrice) * item.quantity;
     }
 
+    // Word-wrap the description into lines that fit the column
+    const descFontSize = 8;
+    const descColWidth = col3X - col2X - 5;
+    const descLines: string[] = [];
+    let remaining = itemName;
+    while (remaining.length > 0 && descLines.length < 3) {
+      let fits = remaining;
+      while (font.widthOfTextAtSize(fits, descFontSize) > descColWidth && fits.length > 1) {
+        const spaceIdx = fits.lastIndexOf(' ', fits.length - 2);
+        fits = spaceIdx > 0 ? fits.substring(0, spaceIdx) : fits.substring(0, fits.length - 1);
+      }
+      descLines.push(fits);
+      remaining = remaining.substring(fits.length).trim();
+    }
+    const rowLines = Math.max(descLines.length, 1);
+    const rowHeight = rowLines * 12 + 8;
+
     // Item number
     page.drawText((index + 1).toString(), {
       x: col1X,
@@ -464,19 +498,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       color: darkGray,
     });
 
-    // Description (truncate if needed for spacing)
-    let displayName = itemName;
-    const maxDescLength = 28;  // Allow longer descriptions
-    if (displayName.length > maxDescLength) {
-      displayName = displayName.substring(0, maxDescLength - 3) + '...';
-    }
-
-    page.drawText(displayName, {
-      x: col2X,
-      y: currentY - 10,
-      size: 8,
-      font,
-      color: darkGray,
+    // Description lines (word-wrapped)
+    descLines.forEach((line, li) => {
+      page.drawText(line, {
+        x: col2X,
+        y: currentY - 10 - (li * 12),
+        size: descFontSize,
+        font,
+        color: darkGray,
+      });
     });
 
     // Quantity
@@ -534,7 +564,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       color: darkGray,
     });
 
-    currentY -= 25;
+    currentY -= rowHeight;
   });
 
   // Draw bottom line of table
@@ -697,7 +727,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const contactItems = [
       { label: 'WhatsApp:', value: 'wa.me/923354145431' },
       { label: 'Website:', value: 'animalwellness.shop' },
-      { label: 'Email:', value: 'support@animalwellness.shop' },
+      { label: 'Email:', value: 'animalwellnessshop@gmail.com' },
     ];
 
     contactItems.forEach(item => {
