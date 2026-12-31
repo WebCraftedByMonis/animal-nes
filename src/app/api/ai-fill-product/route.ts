@@ -59,20 +59,18 @@ ${PRODUCT_TYPES.map(c => `- "${c}"`).join("\n")}
 
 Return ONLY a valid JSON object with these fields:
 {
-  "genericName": "brand name or manufacturer",
   "category": "pick from preferred list if a good match exists, otherwise use your best short label",
   "subCategory": "pick from preferred list if a good match exists, otherwise use your best short label",
   "subsubCategory": "pick from preferred list if a good match exists, otherwise use your best short label",
   "productType": "pick from preferred list if a good match exists, otherwise use your best short label",
-  "description": "comprehensive product description — what it is, key benefits, ingredients if known",
-  "dosage": "for food/medicine/supplements: feeding or dosage instructions. For toys/accessories/equipment/grooming products: describe how to use the product (application method, frequency, tips). Never leave empty — always provide either dosage or usage instructions."
+  "draftDescription": "comprehensive product description — what it is, key benefits, ingredients if known"
 }
 
 Rules:
 - Prefer the listed values but use free text if the product genuinely doesn't fit any option
 - Do NOT change fields that are already well-filled
-- description should be at least 2-3 sentences
-- dosage field = dosage instructions for medicines/food, OR usage instructions for everything else
+- draftDescription should be at least 2-3 sentences
+- Do NOT output genericName (compositions), dosage, withdrawal periods, or medical claims — these must be entered manually from the manufacturer label
 - Return ONLY the JSON, no markdown or explanation`;
 
   try {

@@ -204,18 +204,14 @@ export async function POST() {
     return NextResponse.json({ message: 'No products need improvement!', results: [] })
   }
 
-  const results: { id: number; name: string; status: 'improved' | 'failed'; reason?: string }[] =
+  const results: { id: number; name: string; status: 'draft' | 'failed'; reason?: string; draftDescription?: string }[] =
     []
 
   let fatalError = ''
   for (const product of products) {
     const { text: newDesc, error: apiError, fatal } = await generateDescription(product)
     if (newDesc && newDesc.length >= 100) {
-      await prisma.product.update({
-        where: { id: product.id },
-        data: { description: newDesc },
-      })
-      results.push({ id: product.id, name: product.productName, status: 'improved' })
+      results.push({ id: product.id, name: product.productName, status: 'draft', draftDescription: newDesc })
       state.processedToday++
       state.totalImproved++
     } else {

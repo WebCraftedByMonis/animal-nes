@@ -80,6 +80,44 @@ function parseFaqs(formData: FormData): FaqInput[] {
   return faqs
 }
 
+// Strip copied-store junk from imported product text: other-shop phones,
+// emails, shipping/return/delivery boilerplate, hashtags, CSS/MS-Office
+// comments, and &nbsp; runs. Safe to run on all descriptions.
+function cleanImportedText(text: string | null): string | null {
+  if (!text) return text
+  let t = text
+  // MS Office conditional comments: <!--[if ...]>...<![endif]-->
+  t = t.replace(/<!--\[if[^]*?<!\[endif\]-->/gi, '')
+  // Regular HTML comments
+  t = t.replace(/<!--[^]*?-->/g, '')
+  // Inline CSS style blocks: <style>...</style>
+  t = t.replace(/<style[^>]*>[^]*?<\/style>/gi, '')
+  // CSS-heavy inline styles (style="...{...}...") — strip the style attr
+  t = t.replace(/\s*style="[^"]*\{[^"]*\}[^"]*"/gi, '')
+  // Other-shop phone numbers (Pakistani mobile, not ours: 0335-4145431 / 923354145431)
+  const ourPhone = /0335[\s-]?4145431|923354145431/
+  t = t.replace(/(?:call|whatsapp|contact|order)[^.]*?(?:\+?92|0)\d[\d\s-]{8,12}/gi, (m) =>
+    ourPhone.test(m.replace(/[\s-]/g, '')) ? m : ''
+  )
+  // Standalone phone patterns not preceded by composition-like context
+  t = t.replace(/(?<![:\d])(?:\+92|0)\d{2,3}[\s-]?\d{7,8}(?!\d)/g, (m) =>
+    ourPhone.test(m.replace(/[\s-]/g, '')) ? m : ''
+  )
+  // Other-shop emails
+  t = t.replace(/[\w.-]+@[\w.-]+\.(?:com|pk|net|org|shop|store|co)\b/gi, (m) =>
+    m.endsWith('animalwellness.shop') ? m : ''
+  )
+  // Shipping/delivery/return boilerplate sentences
+  t = t.replace(/(?:free\s+(?:delivery|shipping)|cash\s+on\s+delivery|cod\s+available|order\s+now\s+on|visit\s+(?:our\s+)?(?:website|shop|store)|delivery\s+(?:all\s+over|across)\s+pakistan)[^.]*\.?/gi, '')
+  // Hashtags
+  t = t.replace(/#\w[\w-]*/g, '')
+  // &nbsp; runs (3+)
+  t = t.replace(/(&nbsp;[\s]*){3,}/gi, ' ')
+  // Collapse whitespace
+  t = t.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+  return t || null
+}
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 
 // Helper function for file uploads
@@ -128,8 +166,8 @@ export async function POST(request: NextRequest) {
       productType: formData.get('productType') as string,
       companyId: Number(formData.get('companyId')),
       partnerId: Number(formData.get('partnerId')),
-      description: formData.get('description') as string | null,
-      dosage: formData.get('dosage') as string | null,
+      description: cleanImportedText(formData.get('description') as string | null),
+      dosage: cleanImportedText(formData.get('dosage') as string | null),
       isFeatured: formData.get('isFeatured') === 'true',
       isActive: formData.get('isActive') === 'true',
       outofstock: formData.get('outofstock') === 'true',

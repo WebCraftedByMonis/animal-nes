@@ -156,13 +156,11 @@ export default function PetworlduaeExtractor() {
         if (r.id !== row.id) return r;
         return {
           ...r, fillStatus: "done",
-          genericName:    f.genericName    != null && f.genericName    !== "" ? f.genericName    : r.genericName,
           category:       f.category       != null && f.category       !== "" ? f.category       : r.category,
           subCategory:    f.subCategory    != null && f.subCategory    !== "" ? f.subCategory    : r.subCategory,
           subsubCategory: f.subsubCategory != null && f.subsubCategory !== "" ? f.subsubCategory : r.subsubCategory,
           productType:    f.productType    != null && f.productType    !== "" ? f.productType    : r.productType,
-          description:    r.description !== "" ? r.description : (f.description ?? ""),
-          dosage:         r.dosage      !== "" ? r.dosage      : (f.dosage      ?? ""),
+          description:    r.description !== "" ? r.description : (f.draftDescription ?? f.description ?? ""),
         };
       }));
     } catch { setRows(prev => prev.map(r => r.id === row.id ? { ...r, fillStatus: "error" } : r)); }
