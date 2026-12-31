@@ -181,15 +181,16 @@ export async function POST(req: NextRequest) {
   // An unpriced variant (customerPrice null) coerces to 0 in the arithmetic
   // below rather than throwing — so without this check the order would
   // silently go through with that item charged at 0 instead of failing loudly.
-  const unpricedItem = cart.find(item => item?.variant?.customerPrice == null)
+  const unpricedItem = cart.find(item => !item?.variant?.customerPrice || item.variant.customerPrice <= 0)
   if (unpricedItem) {
     console.error('[checkout-debug] rejecting checkout — unpriced item:', JSON.stringify({
       productId: unpricedItem?.product?.id,
       productName: unpricedItem?.product?.productName,
       variantId: unpricedItem?.variant?.id,
+      customerPrice: unpricedItem?.variant?.customerPrice,
     }))
     return NextResponse.json({
-      error: `"${unpricedItem?.product?.productName || 'An item'}" in your cart doesn't have a price set. Please remove it and try again.`
+      error: `"${unpricedItem?.product?.productName || 'An item'}" doesn't have a price yet. Please contact us on WhatsApp for pricing.`
     }, { status: 400 })
   }
 
@@ -223,10 +224,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Invalid cart item.' }, { status: 400 })
       }
       const dbVariant = variantMap.get(item.variant.id)
-      if (!dbVariant || dbVariant.customerPrice == null) {
-        console.error(`[checkout-debug] variant ${item.variant.id} has no DB price`)
+      if (!dbVariant || !dbVariant.customerPrice || dbVariant.customerPrice <= 0) {
+        console.error(`[checkout-debug] variant ${item.variant.id} has no/zero DB price: ${dbVariant?.customerPrice}`)
         return NextResponse.json({
-          error: `"${item.product.productName || 'An item'}" doesn't have a price set. Please remove it and try again.`,
+          error: `"${item.product.productName || 'An item'}" doesn't have a price yet. Please contact us on WhatsApp for pricing.`,
         }, { status: 400 })
       }
       const originalPrice = dbVariant.customerPrice

@@ -1,3 +1,8 @@
+// DISABLED — do not run. This script mass-rewrites all product descriptions
+// and categories with AI-generated text. Use manual imports instead.
+console.error('bulk-descriptions.js is disabled. Exiting.')
+process.exit(1)
+
 // Bulk description + category REWRITE — run on VPS: node bulk-descriptions.js
 // Rewrites EVERY active-or-not product's description (not just empty/thin
 // ones) into the 5-section structured format the product page already

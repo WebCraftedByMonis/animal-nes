@@ -8,6 +8,7 @@ import AddToCartClientWrapper from '@/components/AddToCartClientWrapper';
 import BuyNowButton from '@/components/BuyNowButton';
 import WishlistButton from '@/components/WishlistButton';
 import ShareButton from '@/components/ShareButton';
+import ProductSourceLink from '@/components/products/ProductSourceLink';
 import { useCountry, Country } from '@/contexts/CountryContext';
 import { track } from '@/lib/trackingClient';
 
@@ -285,9 +286,9 @@ export default function ProductClient({ product, overview }: { product: ProductD
                 </p>
               ) : (
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-bold text-orange-600 dark:text-orange-400">Get Quote</span>
+                  <span className="text-2xl font-bold text-orange-600 dark:text-orange-400">Ask for Price</span>
                   <a
-                    href={`https://wa.me/923008424741?text=${encodeURIComponent(`Hi, I'd like to get a price quote for: ${product.productName}`)}`}
+                    href={`https://wa.me/923354145431?text=${encodeURIComponent(`Hi, I'd like to know the price for: ${product.productName}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
@@ -379,7 +380,7 @@ export default function ProductClient({ product, overview }: { product: ProductD
             </p>
           </div>
 
-          {/* External Product Link — hidden for now */}
+          <ProductSourceLink productId={product.id} />
         </div>
       </div>
     </div>
@@ -424,7 +425,7 @@ export default function ProductClient({ product, overview }: { product: ProductD
                 )}
               </>
             ) : (
-              <p className="text-base font-bold text-orange-600 dark:text-orange-400 leading-none">Get Quote</p>
+              <p className="text-base font-bold text-orange-600 dark:text-orange-400 leading-none">Ask for Price</p>
             )}
           </div>
 
@@ -452,7 +453,7 @@ export default function ProductClient({ product, overview }: { product: ProductD
               </>
             ) : (
               <a
-                href={`https://wa.me/923008424741?text=${encodeURIComponent(`Hi, I'd like to get a price quote for: ${product.productName}`)}`}
+                href={`https://wa.me/923354145431?text=${encodeURIComponent(`Hi, I'd like to know the price for: ${product.productName}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 inline-flex items-center justify-center gap-1.5 bg-green-500 hover:bg-green-600 text-white py-3 px-4 rounded-md text-sm font-medium transition-colors"
