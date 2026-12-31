@@ -183,6 +183,13 @@ export default function CheckoutClient({ cartItems, animalCartItems }: CheckoutP
         })))
         console.error('[checkout-debug] submitting animalCart count:', animalCartItems.length, 'total:', total)
 
+        // Read first-touch source attribution cookie
+        let sourceData: Record<string, string> = {}
+        try {
+            const srcMatch = document.cookie.match(/(?:^|; )aw_src=([^;]*)/)
+            if (srcMatch) sourceData = JSON.parse(decodeURIComponent(srcMatch[1]))
+        } catch { /* ignore malformed cookie */ }
+
         const res = await fetch('/api/checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -201,6 +208,7 @@ export default function CheckoutClient({ cartItems, animalCartItems }: CheckoutP
                 total,
                 paymentScreenshotUrl: screenshotUrl ?? undefined,
                 paymentScreenshotPublicId: screenshotPublicId ?? undefined,
+                ...sourceData,
             }),
         })
 

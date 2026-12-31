@@ -158,6 +158,12 @@ export async function POST(req: NextRequest) {
     paymentMethod,
     paymentScreenshotUrl,
     paymentScreenshotPublicId,
+    referrer,
+    utmSource,
+    utmMedium,
+    utmCampaign,
+    landingPage,
+    sourceLabel,
   } = body
   const cart: CartItemInput[] = Array.isArray(body.cart) ? body.cart : []
   const animalCart: AnimalCartItemInput[] = Array.isArray(body.animalCart) ? body.animalCart : []
@@ -288,6 +294,12 @@ export async function POST(req: NextRequest) {
         total: calculatedTotal,
         status: 'pending',
         ...(paymentScreenshotUrl ? { paymentScreenshotUrl, paymentScreenshotPublicId: paymentScreenshotPublicId || null } : {}),
+        referrer: typeof referrer === 'string' ? referrer.substring(0, 500) : null,
+        utmSource: typeof utmSource === 'string' ? utmSource.substring(0, 100) : null,
+        utmMedium: typeof utmMedium === 'string' ? utmMedium.substring(0, 100) : null,
+        utmCampaign: typeof utmCampaign === 'string' ? utmCampaign.substring(0, 200) : null,
+        landingPage: typeof landingPage === 'string' ? landingPage.substring(0, 500) : null,
+        sourceLabel: typeof sourceLabel === 'string' ? sourceLabel.substring(0, 50) : null,
         items: {
           create: [
             ...cartItemsWithDiscounts.map((item) => {

@@ -536,6 +536,12 @@ model Checkout {
   status                    String
   paymentScreenshotUrl      String?         @db.Text
   paymentScreenshotPublicId String?
+  referrer                  String?         @db.VarChar(500)
+  utmSource                 String?         @db.VarChar(100)
+  utmMedium                 String?         @db.VarChar(100)
+  utmCampaign               String?         @db.VarChar(200)
+  landingPage               String?         @db.VarChar(500)
+  sourceLabel               String?         @db.VarChar(50)
   createdAt                 DateTime        @default(now())
   items                     CheckoutItem[]  @relation("CheckoutToItems")
   vendorOrders              VendorOrder[]
