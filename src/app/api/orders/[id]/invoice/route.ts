@@ -444,33 +444,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const discountColor = rgb(0.8, 0.2, 0.2); // Red for discount
 
   order.items.forEach((item, index) => {
-    checkNewPage(50);
-
-    // Draw row background for even rows - Full width (height adapts to wrapped text)
-    if (index % 2 === 0) {
-      page.drawRectangle({
-        x: 0,
-        y: currentY - rowHeight + 5,
-        width: pageWidth,
-        height: rowHeight,
-        color: veryLightGray,
-      });
-    }
-
     const itemName = sanitize(item.animal
       ? `${item.animal.specie}${item.animal.breed ? ` (${item.animal.breed})` : ''}`
       : `${item.product?.productName || 'Product'}${item.variant?.packingVolume ? ` - ${item.variant.packingVolume}` : ''}`);
-
-    const itemPrice = item.price;
-    const originalPrice = (item as any).originalPrice || item.price;
-    const discountPercentage = (item as any).discountPercentage || 0;
-    const itemTotal = itemPrice * item.quantity;
-    subtotal += itemTotal;
-
-    // Calculate savings for this item
-    if (discountPercentage > 0) {
-      totalSavings += (originalPrice - itemPrice) * item.quantity;
-    }
 
     // Word-wrap the description into lines that fit the column
     const descFontSize = 8;
@@ -488,6 +464,30 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
     const rowLines = Math.max(descLines.length, 1);
     const rowHeight = rowLines * 12 + 8;
+
+    checkNewPage(rowHeight + 10);
+
+    // Draw row background for even rows - Full width (height adapts to wrapped text)
+    if (index % 2 === 0) {
+      page.drawRectangle({
+        x: 0,
+        y: currentY - rowHeight + 5,
+        width: pageWidth,
+        height: rowHeight,
+        color: veryLightGray,
+      });
+    }
+
+    const itemPrice = item.price;
+    const originalPrice = (item as any).originalPrice || item.price;
+    const discountPercentage = (item as any).discountPercentage || 0;
+    const itemTotal = itemPrice * item.quantity;
+    subtotal += itemTotal;
+
+    // Calculate savings for this item
+    if (discountPercentage > 0) {
+      totalSavings += (originalPrice - itemPrice) * item.quantity;
+    }
 
     // Item number
     page.drawText((index + 1).toString(), {
