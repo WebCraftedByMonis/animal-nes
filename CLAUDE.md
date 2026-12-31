@@ -26,3 +26,5 @@ This is a **LIVE e-commerce site** (animalwellness.shop) with real customers and
 - **Never** print secrets in chat output.
 - **Never** commit `.env` files, SQL dumps, or files containing credentials.
 - **"Verified"** means pasted raw output (`curl -I`, SQL counts, build log), not a summary or paraphrase.
+- If an action is **blocked or denied**, **STOP and ask**. Never retry it by another route (different command, file upload, script).
+- **Never** write test data into the production database. Verify with unit tests, or through the real website/UI.
