@@ -685,13 +685,14 @@ export default function AdminOrdersPage() {
                       <TableCell rowSpan={order.items.length}>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
                       <TableCell rowSpan={order.items.length} title={order.landingPage || ''}>
                         {order.sourceLabel ? (
-                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
                             order.sourceLabel === 'Google Organic' ? 'bg-blue-100 text-blue-700' :
                             order.sourceLabel === 'Google Ads' ? 'bg-orange-100 text-orange-700' :
                             order.sourceLabel === 'Facebook' ? 'bg-indigo-100 text-indigo-700' :
                             order.sourceLabel === 'Instagram' ? 'bg-pink-100 text-pink-700' :
                             order.sourceLabel === 'WhatsApp' ? 'bg-green-100 text-green-700' :
                             order.sourceLabel === 'Direct' ? 'bg-gray-100 text-gray-700' :
+                            order.sourceLabel.startsWith('Campaign:') ? 'bg-teal-100 text-teal-700' :
                             'bg-purple-100 text-purple-700'
                           }`}>{order.sourceLabel}</span>
                         ) : <span className="text-gray-400 text-xs">-</span>}

@@ -19,17 +19,31 @@ function computeSourceLabel(referrer: string, utmSource: string, utmMedium: stri
   const src = utmSource.toLowerCase()
   const med = utmMedium.toLowerCase()
 
-  if (src === 'google' && med === 'cpc') return 'Google Ads'
-  if (src === 'google' || referrer.includes('google.')) return 'Google Organic'
-  if (src === 'facebook' || referrer.includes('facebook.com') || referrer.includes('fb.com')) return 'Facebook'
-  if (src === 'instagram' || referrer.includes('instagram.com')) return 'Instagram'
-  if (src === 'whatsapp' || referrer.includes('whatsapp.') || referrer.includes('wa.me')) return 'WhatsApp'
-  if (src === 'youtube' || referrer.includes('youtube.com')) return 'YouTube'
-  if (src === 'tiktok' || referrer.includes('tiktok.com')) return 'TikTok'
-  if (src === 'twitter' || src === 'x' || referrer.includes('twitter.com') || referrer.includes('x.com')) return 'X/Twitter'
-  if (src === 'linkedin' || referrer.includes('linkedin.com')) return 'LinkedIn'
-  if (src) return 'Other'
-  if (referrer && !referrer.includes('animalwellness.shop')) return 'Other'
+  if (src) {
+    if (src === 'google' && (med === 'cpc' || med === 'ppc')) return 'Google Ads'
+    if (src === 'google') return 'Google Organic'
+    if (src === 'facebook') return 'Facebook'
+    if (src === 'instagram') return 'Instagram'
+    if (src === 'whatsapp') return 'WhatsApp'
+    if (src === 'youtube') return 'YouTube'
+    if (src === 'tiktok') return 'TikTok'
+    if (src === 'twitter' || src === 'x') return 'X/Twitter'
+    if (src === 'linkedin') return 'LinkedIn'
+    return `Campaign: ${utmSource}`
+  }
+
+  if (referrer && !referrer.includes('animalwellness.shop')) {
+    if (referrer.includes('google.')) return 'Google Organic'
+    if (referrer.includes('facebook.com') || referrer.includes('fb.com')) return 'Facebook'
+    if (referrer.includes('instagram.com')) return 'Instagram'
+    if (referrer.includes('whatsapp.') || referrer.includes('wa.me')) return 'WhatsApp'
+    if (referrer.includes('youtube.com')) return 'YouTube'
+    if (referrer.includes('tiktok.com')) return 'TikTok'
+    if (referrer.includes('twitter.com') || referrer.includes('x.com')) return 'X/Twitter'
+    if (referrer.includes('linkedin.com')) return 'LinkedIn'
+    return 'Other'
+  }
+
   return 'Direct'
 }
 
