@@ -121,6 +121,12 @@ export default function ProductClient({ product, overview }: { product: ProductD
               </div>
             )}
           </div>
+          {product.image?.url?.includes('gemini_generated') && (
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center leading-relaxed">
+              Image for illustration only. Actual packing may differ.<br />
+              <span dir="rtl" lang="ur">تصویر صرف وضاحت کے لیے ہے۔ اصل پیکنگ مختلف ہو سکتی ہے۔</span>
+            </p>
+          )}
         </div>
         <div className="md:w-1/2 flex items-center justify-center">
           <div className="text-center p-8 border-2 border-dashed border-gray-200 dark:border-zinc-700 rounded-xl max-w-sm">
@@ -218,6 +224,12 @@ export default function ProductClient({ product, overview }: { product: ProductD
             </div>
           )}
         </div>
+        {product.image?.url?.includes('gemini_generated') && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center leading-relaxed">
+            Image for illustration only. Actual packing may differ.<br />
+            <span dir="rtl" lang="ur">تصویر صرف وضاحت کے لیے ہے۔ اصل پیکنگ مختلف ہو سکتی ہے۔</span>
+          </p>
+        )}
       </div>
 
       {/* ── Purchase Info ─────────────────────────────────────────── */}

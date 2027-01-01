@@ -140,9 +140,13 @@ function buildDescription(p: {
 // ─── Google feed builder ──────────────────────────────────────────────────────
 // Output is identical to the original route — no behavioural changes.
 
+function isAiGeneratedImage(url: string | null | undefined): boolean {
+  return !!url && url.includes('gemini_generated');
+}
+
 function buildGoogleItem(p: ProductRow, currency: string): string {
   const rawImageUrl = p.image?.url ? ensureHttps(p.image.url) : null;
-  if (!rawImageUrl) return "";
+  if (!rawImageUrl || isAiGeneratedImage(rawImageUrl)) return "";
 
   const imageUrl     = xmlEscape(rawImageUrl);
   const availability = p.outofstock ? "out of stock" : "in stock";
@@ -216,7 +220,7 @@ const googleBuilder: FeedBuilder = {
 
 function buildMetaItem(p: ProductRow, currency: string): string {
   const rawImageUrl = p.image?.url ? ensureHttps(p.image.url) : null;
-  if (!rawImageUrl) return "";
+  if (!rawImageUrl || isAiGeneratedImage(rawImageUrl)) return "";
 
   const imageUrl     = xmlEscape(rawImageUrl);
   const availability = p.outofstock ? "out of stock" : "in stock";
