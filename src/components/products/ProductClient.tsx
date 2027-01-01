@@ -11,6 +11,7 @@ import ShareButton from '@/components/ShareButton';
 import ProductSourceLink from '@/components/products/ProductSourceLink';
 import { useCountry, Country } from '@/contexts/CountryContext';
 import { track } from '@/lib/trackingClient';
+import { isRestrictedUAE } from '@/lib/restrictions';
 
 interface Discount {
   id: number;
@@ -151,6 +152,7 @@ export default function ProductClient({ product, overview }: { product: ProductD
 
   const selectedVariant = product.variants.find((v) => v.id === selectedVariantId);
   const isOutOfStock = product.outofstock || !product.isActive;
+  const uaeRestricted = country === 'UAE' && isRestrictedUAE(product.genericName);
 
   const getActiveDiscount = (variantId: number): Discount | null => {
     if (!product.discounts?.length) return null;
@@ -336,7 +338,11 @@ export default function ProductClient({ product, overview }: { product: ProductD
 
           {/* Action Buttons */}
           <div ref={actionsRef} className="flex flex-col sm:flex-row gap-4 pt-2">
-            {!isOutOfStock && selectedVariantId && selectedVariant ? (
+            {uaeRestricted ? (
+              <div className="flex-1 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 py-3 px-6 rounded-lg text-center font-medium">
+                Not available for UAE delivery.
+              </div>
+            ) : !isOutOfStock && selectedVariantId && selectedVariant ? (
               <>
                 <AddToCartClientWrapper
                   productId={product.id}
@@ -443,7 +449,11 @@ export default function ProductClient({ product, overview }: { product: ProductD
 
           {/* Actions */}
           <div className="flex items-center gap-2 flex-1 sm:flex-none sm:w-[280px]">
-            {isOutOfStock ? (
+            {uaeRestricted ? (
+              <span className="flex-1 text-center text-red-600 dark:text-red-400 text-sm font-medium py-3 px-4">
+                Not available for UAE delivery
+              </span>
+            ) : isOutOfStock ? (
               <button
                 disabled
                 className="flex-1 bg-gray-300 dark:bg-zinc-700 text-gray-500 dark:text-gray-400 py-3 px-4 rounded-md font-medium text-sm cursor-not-allowed"

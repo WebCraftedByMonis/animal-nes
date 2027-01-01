@@ -8,6 +8,7 @@ import { calculateOrderCommission } from '@/lib/affiliateLedger'
 import { trackEvent, getSessionIdFromRequest } from '@/lib/tracking'
 import nodemailer from 'nodemailer'
 import { getShippingCharge } from '@/lib/shipping'
+import { isRestrictedUAE } from '@/lib/restrictions'
 
 const AFFILIATE_ATTRIBUTION_COOKIE = 'aw_aff'
 
@@ -215,9 +216,19 @@ export async function POST(req: NextRequest) {
       }),
       prisma.product.findMany({
         where: { id: { in: productIds } },
-        select: { id: true, companyId: true },
+        select: { id: true, companyId: true, genericName: true, productName: true },
       }),
     ])
+
+    const isUAE = countryKey === 'uae' || countryKey === 'ae' || countryKey === 'united arab emirates'
+    if (isUAE) {
+      const restricted = dbProducts.find(p => isRestrictedUAE(p.genericName))
+      if (restricted) {
+        return NextResponse.json({
+          error: `"${restricted.productName}" contains a substance restricted for UAE delivery and cannot be shipped there.`,
+        }, { status: 400 })
+      }
+    }
 
     const variantMap = new Map(dbVariants.map(v => [v.id, v]))
     const productMap = new Map(dbProducts.map(p => [p.id, p.companyId]))

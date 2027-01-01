@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sanitizeText, xmlEscape } from "@/lib/xml-sanitize";
 import RX_EXCLUDED_IDS from "@/lib/rx-excluded-ids.json";
 import { getSiteUrl } from "@/lib/site-url";
+import { isRestrictedUAE } from "@/lib/restrictions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -318,6 +319,7 @@ export async function GET(req: NextRequest) {
       sku: true,
       gtin: true,
       mpn: true,
+      canonicalProductId: true,
       company: { select: { companyName: true } },
       partner: { select: { partnerName: true } },
       image: { select: { url: true } },
@@ -339,6 +341,8 @@ export async function GET(req: NextRequest) {
       ));
 
       for (const p of products) {
+        if (p.canonicalProductId) continue;
+        if (countryParam === "AE" && isRestrictedUAE(p.genericName)) continue;
         const chunk = builder.buildItem(p as ProductRow, currency);
         if (chunk) controller.enqueue(encoder.encode(chunk));
       }
