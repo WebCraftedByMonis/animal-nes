@@ -10,6 +10,77 @@ export const dynamic = "force-dynamic";
 
 const BASE_URL = getSiteUrl();
 
+// ─── Medicine exclusion ──────────────────────────────────────────────────────
+// Google Merchant Center disapproves prescription drugs under "Healthcare and
+// medicine: Prescription drugs". Exclude any product that looks like a medicine.
+
+const MEDICINE_CATEGORIES = new Set([
+  'veterinary',
+  'veterinary medicines',
+  'veterinary drugs',
+  'veterinary medicines antibiotics',
+  'veterinary antibiotics',
+  'veterinary antibiotic',
+  'veterinary antibiotic drug',
+  'veterinary medicine',
+  'veterinary medicine antibiotics',
+  'veterinary medicines antiparasitic',
+  'veterinary medicines nutrients',
+  'veterinary medicines vaccines',
+  'veterinary medicines poultry',
+  'veterinary health products',
+  'veterinary supplements',
+  'veterinary vitamins',
+  'animal medicine',
+  'pet healthcare & medicine',
+  'pet healthcare &amp; medicine',
+  'antibiotic therapy',
+  'antibiotic oral powder',
+  'antibiotic combination therapy',
+  'poultry antibiotics oral',
+  'poultry medicine',
+  'dewormer therapy',
+  'nutritional supplement',
+  'performance supplement',
+  'vitamin supplement therapy',
+  'vitamin and mineral supplement',
+  'amino acid supplement',
+  'animal health supplements',
+  'nutritional support',
+  'recovery and prevention',
+  'first aid and skin treatment',
+  'wound & skin care',
+  'fly control',
+  'animal nutrition product',
+  'feed additive',
+  'calming and behaviour',
+]);
+
+const MEDICINE_NAME_RE = /\b(injection|inj|bolus|tablet|drench|intramammary)\b/i;
+
+function isMedicine(p: {
+  genericName: string | null;
+  category: string | null;
+  subCategory: string | null;
+  subsubCategory: string | null;
+  productName: string;
+}): boolean {
+  if (p.genericName && /\d/.test(p.genericName)) return true;
+  const cats = [p.category, p.subCategory, p.subsubCategory];
+  if (cats.some(c => c && MEDICINE_CATEGORIES.has(c.toLowerCase()))) return true;
+  if (MEDICINE_NAME_RE.test(p.productName)) return true;
+  return false;
+}
+
+function toCleanImageUrl(url: string): string {
+  const filename = url.split('/').pop() ?? '';
+  if (!filename.startsWith('wm-')) return url;
+  const m = filename.match(/^wm-(product-\d+-[a-f0-9]+)_(png|jpe?g|webp)-/);
+  if (!m) return url;
+  const base = url.substring(0, url.lastIndexOf('/') + 1);
+  return `${base}${m[1]}.${m[2]}`;
+}
+
 function productUrl(p: { id: number; productName: string; category?: string | null }): string {
   const catSlug = p.category ? p.category.toLowerCase().replace(/&amp;/g, 'and').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'general' : 'general'
   const prodSlug = (p.productName.toLowerCase().replace(/&amp;/g, 'and').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'product') + '-' + p.id
@@ -146,7 +217,7 @@ function isAiGeneratedImage(url: string | null | undefined): boolean {
 }
 
 function buildGoogleItem(p: ProductRow, currency: string): string {
-  const rawImageUrl = p.image?.url ? ensureHttps(p.image.url) : null;
+  const rawImageUrl = p.image?.url ? toCleanImageUrl(ensureHttps(p.image.url)) : null;
   if (!rawImageUrl || isAiGeneratedImage(rawImageUrl)) return "";
 
   const imageUrl     = xmlEscape(rawImageUrl);
@@ -220,7 +291,7 @@ const googleBuilder: FeedBuilder = {
 // Source: developers.facebook.com/docs/marketing-api/catalog/reference
 
 function buildMetaItem(p: ProductRow, currency: string): string {
-  const rawImageUrl = p.image?.url ? ensureHttps(p.image.url) : null;
+  const rawImageUrl = p.image?.url ? toCleanImageUrl(ensureHttps(p.image.url)) : null;
   if (!rawImageUrl || isAiGeneratedImage(rawImageUrl)) return "";
 
   const imageUrl     = xmlEscape(rawImageUrl);
@@ -342,6 +413,7 @@ export async function GET(req: NextRequest) {
 
       for (const p of products) {
         if (p.canonicalProductId) continue;
+        if (isMedicine(p)) continue;
         if (countryParam === "AE" && isRestrictedUAE(p.genericName)) continue;
         const chunk = builder.buildItem(p as ProductRow, currency);
         if (chunk) controller.enqueue(encoder.encode(chunk));

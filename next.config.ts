@@ -64,6 +64,10 @@ const nextConfig: NextConfig = {
 
       // WooCommerce product pages → products listing (singular /product/ vs Next.js /products/)
       { source: '/product/:path*',  destination: '/products',                                        permanent: true },
+
+      // Symans brand merge — three company entries unified under company 147
+      { source: '/brands/symans-pharmaceutical-pvt-ltd',   destination: '/brands/symans-pharmaceuticals-private-limited', permanent: true },
+      { source: '/brands/symans-pharmaceuticals-pvt-ltd',  destination: '/brands/symans-pharmaceuticals-private-limited', permanent: true },
     ]
   },
 
