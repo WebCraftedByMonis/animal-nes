@@ -54,9 +54,60 @@ const MEDICINE_CATEGORIES = new Set([
   'animal nutrition product',
   'feed additive',
   'calming and behaviour',
+  'veterinary supplies online',
+  'vet and pet supplies',
 ]);
 
-const MEDICINE_NAME_RE = /\b(injection|inj|bolus|tablet|drench|intramammary)\b/i;
+const MEDICINE_NAME_RE = /\b(injection|inj|bolus|tablet|drench|intramammary|antibiotic|dewormer)\b/i;
+const MEDICINE_DOSAGE_RE = /\bLA\s+\d+\s*ml\b|\d+%\s+\d+\s*ml\b/i;
+
+const MEDICINE_INGREDIENT_RE = new RegExp('\\b(' + [
+  'oxyclozanide',
+  'levamisole', 'levamisole hcl', 'tetramisole',
+  'albendazole', 'albendazole sulphoxide', 'albendazole sulfoxide',
+  'oxfendazole',
+  'triclabendazole',
+  'ricobendazole',
+  'ivermectin',
+  'oxytetracycline', 'otc',
+  'doxycycline', 'doxycycline hyclate',
+  'tylosin', 'tylosin tartrate',
+  'colistin', 'colistin sulphate', 'polymyxin e',
+  'enrofloxacin',
+  'furaltadone',
+  'neomycin', 'neomycine',
+  'streptomycin', 'streptomycine', 'dihydrostreptomycin',
+  'gentamicin', 'gentamycin', 'gentamycine',
+  'penicillin', 'benzylpenicillin', 'procaine', 'benzathine',
+  'amoxicillin', 'amoxycillin', 'amoxicilin', 'ampicillin', 'cloxacillin', 'clavulanic',
+  'florfenicol',
+  'chloramphenicol',
+  'chlortetracycline', 'chlortetracyclin', 'tetracycline hydrochloride', 'tetracycline hcl',
+  'sulphadiazine', 'sulfadiazine', 'sulphadimidine', 'sulphamerazine', 'sulphathiazole',
+  'sulphamethoxazole', 'sulphamethoxypyridazine', 'sulphaquinoxaline', 'sulfaquinoxaline',
+  'sulphaguanidine', 'sulphachloropyridazine', 'sulphaclozine', 'sulfa', 'trimethoprim', 'diaveridine',
+  'meloxicam', 'flunixin', 'phenylbutazone', 'ketoprofen', 'novaminsulfon', 'metamizole',
+  'methampyrone', 'aminopyrine', 'acetylsalicylic', 'aspirin', 'sodium salicylate', 'diclofenac',
+  'dexamethasone', 'prednisolone', 'betamethasone', 'hydrocortisone',
+  'bromhexine', 'bromhexin',
+  'buserelin', 'lecirelin',
+  'kaolin', 'pectin', 'bismuth',
+  'clorsulon',
+  'buparvaquone',
+  'imidocarb', 'diminazene', 'diminazine', 'diminazene aceturate',
+  'toltrazuril', 'diclazuril', 'ponazuril',
+  'amprolium',
+  'cloprostenol', 'd-cloprostenol', 'dinoprost', 'pgf2', 'prostaglandin',
+  'permethrin', 'cypermethrin', 'alpha-cypermethrin', 'deltamethrin', 'flumethrin',
+  'cyfluthrin', 'lambda-cyhalothrin', 'pyrethrin', 'pyrethrum',
+  'trichlorfon', 'trichlorphon', 'metrifonate', 'dichlorvos', 'diazinon',
+  'coumaphos', 'chlorpyrifos', 'malathion', 'phoxim', 'fenthion',
+  'lincomycin', 'lincomycine', 'clindamycin', 'pirlimycin',
+  'gentian violet', 'crystal violet', 'methyl violet',
+  'mepyramine', 'pheniramine', 'chlorphenamine', 'chlorpheniramine',
+  'promethazine', 'diphenhydramine', 'cetirizine',
+  'hyoscine', 'butylscopolamine', 'scopolamine', 'butylbromide',
+].map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'i');
 
 function isMedicine(p: {
   genericName: string | null;
@@ -69,6 +120,9 @@ function isMedicine(p: {
   const cats = [p.category, p.subCategory, p.subsubCategory];
   if (cats.some(c => c && MEDICINE_CATEGORIES.has(c.toLowerCase()))) return true;
   if (MEDICINE_NAME_RE.test(p.productName)) return true;
+  if (MEDICINE_DOSAGE_RE.test(p.productName)) return true;
+  const text = `${p.productName} ${p.genericName || ''}`;
+  if (MEDICINE_INGREDIENT_RE.test(text)) return true;
   return false;
 }
 
