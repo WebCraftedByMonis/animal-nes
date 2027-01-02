@@ -19,7 +19,7 @@ export default function DraftReviewsPage() {
   const [products, setProducts] = useState<DraftProduct[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
-  const [filter, setFilter] = useState<'pending' | 'all' | 'undoable'>('pending')
+  const [filter, setFilter] = useState<'pending' | 'all' | 'undoable'>('all')
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [editId, setEditId] = useState<number | null>(null)
@@ -183,8 +183,8 @@ export default function DraftReviewsPage() {
           onChange={e => { setFilter(e.target.value as 'pending' | 'all'); setPage(1) }}
           className="border rounded px-3 py-1.5 text-sm"
         >
-          <option value="pending">Pending (no live description)</option>
-          <option value="all">All with drafts</option>
+          <option value="all">All pending drafts</option>
+          <option value="pending">New products only (no live description)</option>
           <option value="undoable">Recently approved (undoable)</option>
         </select>
 

@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
           image: { select: { url: true } },
           company: { select: { companyName: true } },
         },
-        orderBy: { id: 'asc' },
+        orderBy: filter === 'all' ? [{ category: 'asc' }, { id: 'asc' }] : { id: 'asc' },
         skip: (page - 1) * limit,
         take: limit,
       }),
