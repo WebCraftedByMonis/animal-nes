@@ -7,6 +7,7 @@ const UAE_RESTRICTED_SUBSTANCES = [
   'gentian violet',
   'crystal violet',
   'methyl violet',
+  'amantadine',
 ];
 
 export function isRestrictedUAE(genericName: string | null | undefined): boolean {
